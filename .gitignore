@@ -1,0 +1,8 @@
+# Jangan publikasikan data mentah / internal ke repo publik
+*.json
+hasil_screening_*
+prototipe_ekstraksi/
+dashboard_gerakan_tanah_*.html
+# Publikasikan hanya folder docs/ dan panduan
+!docs/
+!PANDUAN_ONLINE.md
