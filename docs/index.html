@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<!-- SIGERTA-TEMA-HEAD:START (mode gelap/terang 2026-12-02) -->
+<script>(function(){try{var t=localStorage.getItem('sigerta_tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!-- SIGERTA-TEMA-HEAD:END -->
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SIGERTA — Sistem Informasi Gerakan Tanah</title>
@@ -458,6 +462,113 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opa
 .side-foot footer .ft-line{display:block;white-space:nowrap;text-align-last:justify}
 .side-foot footer .ft-line.ft-short{text-align-last:left}
 </style>
+<!-- SIGERTA-TEMA-CSS:START (mode gelap/terang 2026-12-02) -->
+<style id="sigerta-tema-terang">
+/* ===== Tombol tema ===== */
+.tema-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;min-width:30px;padding:0 10px;border-radius:20px;
+  border:1px solid var(--line-strong);background:transparent;color:var(--ink-dim);font:inherit;font-size:11.5px;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.tema-btn:hover{color:var(--blue);border-color:var(--blue)}
+.tema-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tema-btn svg{width:15px;height:15px;flex:none}
+@media (max-width:600px){.tema-btn span{display:none}.tema-btn{padding:0 7px}}
+
+/* ===== Mode terang: token ===== */
+html[data-theme="light"]{
+  --bg:#f4f2ea;--bg2:#ebe8dc;
+  --panel:rgba(255,255,255,.86);--panel-solid:#ffffff;--panel-2:#f3f1e8;
+  --line:rgba(60,52,10,.10);--line-strong:rgba(60,52,10,.18);
+  --ink:#1c1b15;--ink-dim:#4f4c3e;--ink-faint:#7a7663;
+  --blue:#8a7300;--blue-2:#a88c00;--blue-deep:#6d5b00;--blue-glow:rgba(201,169,0,.22);
+  --earth:#9a5a22;--earth-2:#b06a2c;--earth-deep:#6d3f17;--earth-glow:rgba(154,90,34,.18);
+  --danger:#c8321b;
+  --desa:#d4b000;--kec:#a1501f;--kab:#6b6e71;
+  color-scheme:light;
+}
+html[data-theme="light"] body{background:var(--bg)!important;background-image:none!important;color:var(--ink)}
+html[data-theme="light"] body::after{opacity:.35}
+html[data-theme="light"] body::before{opacity:.22;filter:brightness(.55) saturate(1.3)}
+
+/* kerangka */
+html[data-theme="light"] .side{background:rgba(255,255,255,.72)!important;border-right:1px solid var(--line)}
+html[data-theme="light"] .topbar{background:rgba(250,249,244,.9)}
+html[data-theme="light"] header{background:rgba(250,249,244,.9);box-shadow:0 1px 0 var(--line)}
+html[data-theme="light"] h1 span{color:var(--ink)}
+html[data-theme="light"] .side-title b{color:var(--blue)}
+html[data-theme="light"] .side-logo,html[data-theme="light"] .side-brand img{filter:brightness(.72) saturate(1.7) contrast(1.2)!important}
+html[data-theme="light"] .side-nav a:hover,html[data-theme="light"] .side-nav button:hover{background:rgba(60,52,10,.05)}
+html[data-theme="light"] .side-nav a.on{background:rgba(201,169,0,.14);border-color:rgba(168,140,0,.35)}
+html[data-theme="light"] .app.side-open .side{box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+
+/* kartu & KPI */
+html[data-theme="light"] .kpi,html[data-theme="light"] .card{background:var(--panel)!important;border-color:var(--line)!important;
+  box-shadow:0 1px 2px rgba(40,34,5,.06),0 8px 24px -12px rgba(40,34,5,.12)!important}
+html[data-theme="light"] .kpi:hover,html[data-theme="light"] .hs-card:hover{box-shadow:0 2px 4px rgba(40,34,5,.08),0 14px 30px -14px rgba(40,34,5,.2)!important}
+html[data-theme="light"] .count-tag,html[data-theme="light"] .pill{background:rgba(201,169,0,.12);border-color:rgba(168,140,0,.32);color:var(--blue-deep)}
+html[data-theme="light"] .bar-track{background:rgba(60,52,10,.07)}
+html[data-theme="light"] .hs-card{background:rgba(255,255,255,.7)}
+html[data-theme="light"] .hs-date{background:rgba(60,52,10,.05)}
+html[data-theme="light"] .hs-date.fatal{color:#b4301a;background:rgba(200,50,27,.08);border-color:rgba(200,50,27,.35)}
+html[data-theme="light"] .hs-badge{background:rgba(154,90,34,.12)}
+
+/* formulir & tabel */
+html[data-theme="light"] .toolbar input,html[data-theme="light"] .toolbar select,
+html[data-theme="light"] .map-timefilter select{background-color:#fff;color:var(--ink);border-color:var(--line-strong)}
+html[data-theme="light"] .toolbar select option,html[data-theme="light"] .map-timefilter select option{background:#fff;color:var(--ink)}
+html[data-theme="light"] .toolbar select option:checked{background:#c9a900;color:#1c1b15}
+html[data-theme="light"] .export-btn{background:rgba(201,169,0,.14);border-color:rgba(168,140,0,.4);color:var(--blue-deep)}
+html[data-theme="light"] .export-btn:hover{background:rgba(201,169,0,.24)}
+html[data-theme="light"] thead th{background:#f1eee3!important;color:var(--ink-dim)}
+html[data-theme="light"] thead th:hover{background:#ebe6d4!important}
+html[data-theme="light"] tbody tr:nth-child(even){background:rgba(60,52,10,.025)}
+html[data-theme="light"] tbody tr:hover{background:rgba(201,169,0,.09)}
+html[data-theme="light"] .tbl-scroll::-webkit-scrollbar-thumb{background:rgba(60,52,10,.2)}
+
+/* kalender harian: ramp emas di atas kertas */
+html[data-theme="light"] .cal-cell{background:rgba(60,52,10,.06);border-color:rgba(60,52,10,.08)}
+html[data-theme="light"] .cal-cell.l1{background:rgba(201,169,0,.26)!important}
+html[data-theme="light"] .cal-cell.l2{background:rgba(201,169,0,.52)!important}
+html[data-theme="light"] .cal-cell.l3{background:#c9a900!important}
+html[data-theme="light"] .cal-cell.l4{background:#8a7300!important}
+html[data-theme="light"] .cal-cell:hover{outline:1px solid rgba(0,0,0,.45)}
+
+/* peta & Leaflet */
+html[data-theme="light"] #map{background:#e9e7e0}
+html[data-theme="light"] #map::after{opacity:.35}
+html[data-theme="light"] .legend .item{background:rgba(255,255,255,.7);border-color:var(--line)}
+html[data-theme="light"] .leaflet-popup-content-wrapper{background:#fff!important;color:var(--ink)!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)!important}
+html[data-theme="light"] .leaflet-popup-tip{background:#fff!important}
+html[data-theme="light"] .leaflet-control-zoom a{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme="light"] .leaflet-control-zoom a:hover{background:#f6f1d8!important}
+html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,255,.8)!important;color:#555!important}
+html[data-theme="light"] .leaflet-control-layers{background:#fff!important;color:var(--ink)!important}
+html[data-theme="light"] .zkgt-legend{background:rgba(255,255,255,.94)!important;color:var(--ink)}
+html[data-theme="light"] .zk-pill{background:#f1eee3}
+html[data-theme="light"] .legend .sym.normal{background:#fff}
+
+/* jendela Ekspor / Input Manual / Laporan WA / notifikasi */
+html[data-theme="light"] #exp-card,html[data-theme="light"] #man-card,html[data-theme="light"] .swa-modal{background:#fff!important;color:var(--ink)!important;border-color:var(--line-strong)!important}
+html[data-theme="light"] #exp-card p.sub,html[data-theme="light"] #exp-card label,html[data-theme="light"] #man-card .sub,
+html[data-theme="light"] .man-grid label,html[data-theme="light"] .man-full label,html[data-theme="light"] #man-list,
+html[data-theme="light"] .swa-head p,html[data-theme="light"] .swa-item .d,html[data-theme="light"] .swa-empty,html[data-theme="light"] .swa-note,
+html[data-theme="light"] #man-jenis label,html[data-theme="light"] #sigerta-footer{color:var(--ink-dim)!important}
+html[data-theme="light"] #man-card h3,html[data-theme="light"] #man-card legend,html[data-theme="light"] #exp-info,
+html[data-theme="light"] #sigerta-footer b,html[data-theme="light"] .side-lan b,html[data-theme="light"] .swa-note b{color:var(--blue)!important}
+html[data-theme="light"] #man-card fieldset,html[data-theme="light"] #man-list td,html[data-theme="light"] #man-list th{border-color:var(--line-strong)!important}
+html[data-theme="light"] .man-grid input,html[data-theme="light"] .man-grid select,html[data-theme="light"] .man-full input,html[data-theme="light"] .man-full textarea,
+html[data-theme="light"] #exp-range,html[data-theme="light"] .swa-ta,html[data-theme="light"] .swa-row input[type=date]{background:#fff!important;color:var(--ink)!important;border-color:var(--line-strong)!important}
+html[data-theme="light"] .exp-seg button,html[data-theme="light"] .exp-cancel,html[data-theme="light"] #man-cancel{background:#f1eee3!important;color:var(--ink-dim)!important;border-color:var(--line-strong)!important}
+html[data-theme="light"] .exp-seg button.on,html[data-theme="light"] .exp-dl,html[data-theme="light"] #man-save{background:#1c1b15!important;color:#f0d500!important}
+html[data-theme="light"] .swa-chip{color:var(--ink-dim);border-color:var(--line-strong)}
+html[data-theme="light"] .swa-chip.on{background:#c9a900;color:#1c1b15}
+html[data-theme="light"] .swa-item:hover{background:rgba(201,169,0,.08)}
+html[data-theme="light"] .swa-lbl,html[data-theme="light"] .swa-item .j,html[data-theme="light"] .swa-count{color:var(--ink-faint)}
+html[data-theme="light"] .swa-redo{color:var(--blue)}
+html[data-theme="light"] #sg-live{background:#fff!important;color:var(--ink)!important}
+html[data-theme="light"] #sg-live b{color:var(--blue)!important}
+html[data-theme="light"] #sg-live button{background:#1c1b15!important;color:#f0d500!important}
+html[data-theme="light"] #exp-modal,html[data-theme="light"] #man-modal,html[data-theme="light"] .swa-back{background:rgba(30,28,20,.38)!important}
+</style>
+<!-- SIGERTA-TEMA-CSS:END -->
 </head>
 <body>
 <div class="wrap">
@@ -1010,7 +1121,7 @@ Chart.register({id:'sigertaDeco',afterDatasetsDraw(c){
     const a=c.chartArea,total=c.data.datasets[0].data.reduce((x,y)=>x+y,0);
     const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font="800 25px Archivo";ctx.fillStyle='#fcee21';
+    ctx.font="800 25px Archivo";ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#6d5b00':'#fcee21');
     ctx.shadowColor='rgba(240,213,0,.45)';ctx.shadowBlur=14;
     ctx.fillText(fmt(total),cx,cy-8);ctx.shadowBlur=0;
     ctx.font="600 8.5px 'Spline Sans Mono'";ctx.fillStyle='#7a7663';ctx.letterSpacing='2px';
@@ -1019,7 +1130,7 @@ Chart.register({id:'sigertaDeco',afterDatasetsDraw(c){
   if(c.canvas.id==='monthChart'){
     const meta=c.getDatasetMeta(0);ctx.save();
     ctx.textAlign='center';ctx.font="600 10px 'Spline Sans Mono'";
-    ctx.fillStyle='rgba(252,238,33,.9)';
+    ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#6d5b00':'rgba(252,238,33,.9)');
     meta.data.forEach((b,i)=>{const v=c.data.datasets[0].data[i];if(v)ctx.fillText(v,b.x,b.y-6);});
     ctx.restore();
   }
@@ -2135,5 +2246,102 @@ render();
 })();
 </script>
 <!-- SIGERTA-WA:END -->
+<!-- SIGERTA-TEMA-JS:START (mode gelap/terang 2026-12-02) -->
+<script>
+(function(){
+  var KEY='sigerta_tema', root=document.documentElement;
+  var ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  function cur(){return root.getAttribute('data-theme')==='light'?'light':'dark';}
+
+  /* --- warna grafik Chart.js --- */
+  function parse(c){
+    if(typeof c!=='string')return null;
+    var m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if(m){var h=m[1];if(h.length===3)h=h.replace(/./g,'$&$&');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16),1];}
+    m=c.match(/^rgba?\(([^)]+)\)$/i);
+    if(m){var p=m[1].split(',').map(function(x){return parseFloat(x);});return [p[0],p[1],p[2],p.length>3?p[3]:1];}
+    return null;
+  }
+  function lum(p){return (0.2126*p[0]+0.7152*p[1]+0.0722*p[2])/255;}
+  function teks(c){var p=parse(c);if(!p)return c;return lum(p)>0.55?'#4f4c3e':'#7a7663';}
+  function garis(c,kuat){var p=parse(c);if(!p)return c;return kuat?'rgba(60,52,10,.16)':'rgba(60,52,10,.08)';}
+  function isi(c){
+    var p=parse(c);if(!p)return c;
+    if(p[0]>200&&p[1]>170&&p[2]<120)return 'rgba(176,146,0,'+Math.max(p[3],.78)+')'; /* kuning KESDM -> emas tua */
+    if(p[0]>200&&p[1]>200&&p[2]>120&&p[3]<.5)return 'rgba(60,52,10,.16)';          /* krem pudar (Lainnya) */
+    return c;
+  }
+  function mapArr(v,f){return Array.isArray(v)?v.map(f):f(v);}
+  function gayaGrafik(t){
+    if(!window.Chart||!Chart.instances)return;
+    Object.keys(Chart.instances).forEach(function(k){
+      var ch=Chart.instances[k];if(!ch||!ch.options)return;
+      if(ch.canvas&&!document.body.contains(ch.canvas))return;
+      if(!ch.$temaAsli){
+        var asli={scales:{},ds:[]};
+        Object.keys(ch.options.scales||{}).forEach(function(s){var o=ch.options.scales[s];
+          asli.scales[s]={tick:o.ticks&&o.ticks.color,grid:o.grid&&o.grid.color,border:o.border&&o.border.color};});
+        (ch.data.datasets||[]).forEach(function(d){asli.ds.push({bg:d.backgroundColor,bd:d.borderColor});});
+        ch.$temaAsli=asli;
+      }
+      var A=ch.$temaAsli, L=t==='light';
+      Object.keys(A.scales).forEach(function(s){var o=ch.options.scales[s],a=A.scales[s];if(!o)return;
+        if(o.ticks&&a.tick!==undefined)o.ticks.color=L?teks(a.tick):a.tick;
+        if(o.grid&&a.grid!==undefined&&typeof a.grid==='string')o.grid.color=L?garis(a.grid,false):a.grid;
+        if(o.border&&a.border!==undefined)o.border.color=L?garis(a.border,true):a.border;});
+      (ch.data.datasets||[]).forEach(function(d,i){var a=A.ds[i];if(!a)return;
+        /* string warna di-cache Chart.js; versi terang dibuat array per batang agar terbaca ulang */
+        var per=function(v){if(Array.isArray(v))return v.map(isi);var c=isi(v);return (d.data||[]).map(function(){return c;});};
+        if(a.bg!==undefined&&typeof a.bg!=='function')d.backgroundColor=L?per(a.bg):a.bg;
+        if(a.bd!==undefined&&typeof a.bd!=='function')d.borderColor=L?per(a.bd):a.bd;});
+      if(ch.options.plugins&&ch.options.plugins.legend&&ch.options.plugins.legend.labels){
+        var lb=ch.options.plugins.legend.labels;if(lb.$asli===undefined)lb.$asli=lb.color||null;
+        lb.color=L?'#4f4c3e':(lb.$asli||undefined);}
+      try{ch.update('none');if(!ch.attached)ch.$temaTunda=true;}catch(e){}
+    });
+  }
+
+  /* --- peta dasar: "Peta gelap" Esri Dark Gray <-> Light Gray --- */
+  function gayaPeta(t){
+    try{
+      if(typeof darkLayer!=='undefined'&&darkLayer.setUrl)darkLayer.setUrl(ESRI+(t==='light'?'World_Light_Gray_Base':'World_Dark_Gray_Base')+'/MapServer/tile/{z}/{y}/{x}');
+      if(typeof darkRef!=='undefined'&&darkRef.setUrl)darkRef.setUrl(ESRI+(t==='light'?'World_Light_Gray_Reference':'World_Dark_Gray_Reference')+'/MapServer/tile/{z}/{y}/{x}');
+    }catch(e){}
+    document.querySelectorAll('.leaflet-control-layers-base label span').forEach(function(s){
+      s.childNodes.forEach(function(n){if(n.nodeType===3&&/Peta (gelap|terang)/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Peta (gelap|terang)/,t==='light'?'Peta terang':'Peta gelap');});
+    });
+  }
+
+  /* --- tombol --- */
+  var ICON={dark:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+            light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
+  function gambar(b){var t=cur(),lain=t==='light'?'dark':'light';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICON[lain]+'</svg><span>'+(lain==='light'?'Terang':'Gelap')+'</span>';
+    b.setAttribute('aria-label',lain==='light'?'Ganti ke mode terang':'Ganti ke mode gelap');b.title=b.getAttribute('aria-label');}
+  function terapkan(t,simpan){
+    if(t==='light')root.setAttribute('data-theme','light');else root.setAttribute('data-theme','dark');
+    if(simpan){try{localStorage.setItem(KEY,t);}catch(e){}}
+    var b=document.getElementById('temaBtn');if(b)gambar(b);
+    gayaGrafik(t);gayaPeta(t);
+  }
+  window.sigertaTema=terapkan;
+  function pasang(){
+    if(document.getElementById('temaBtn'))return true;
+    var meta=document.querySelector('.top-meta')||document.querySelector('.topbar');if(!meta)return false;
+    var b=document.createElement('button');b.type='button';b.id='temaBtn';b.className='tema-btn';
+    gambar(b);
+    b.onclick=function(){terapkan(cur()==='light'?'dark':'light',true);if(window.sigertaSuara)sigertaSuara('aksi');};
+    meta.appendChild(b);return true;
+  }
+  function mulai(){pasang();if(cur()==='light')setTimeout(function(){terapkan('light',false);},60);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulai);else mulai();
+  window.addEventListener('load',function(){pasang();if(cur()==='light'){terapkan('light',false);setTimeout(function(){gayaGrafik('light');},900);}});
+  /* grafik yang baru dibuat belakangan (mis. saat pindah halaman) ikut disesuaikan */
+  function ulang(){setTimeout(function(){gayaGrafik(cur());},350);setTimeout(function(){gayaGrafik(cur());},1000);}
+  window.addEventListener('hashchange',ulang);
+  window.addEventListener('resize',function(){if(cur()==='light')ulang();});
+})();
+</script>
+<!-- SIGERTA-TEMA-JS:END -->
 </body>
 </html>
