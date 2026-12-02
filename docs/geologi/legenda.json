@@ -1,0 +1,74 @@
+[
+ {
+  "id": 1,
+  "label": "Endapan Kuarter (aluvium, pantai, danau)",
+  "color": "#fff0a0",
+  "n": 8063
+ },
+ {
+  "id": 2,
+  "label": "Batuan gunungapi Kuarter",
+  "color": "#f09646",
+  "n": 1953
+ },
+ {
+  "id": 3,
+  "label": "Sedimen Neogen (Miosen-Pliosen)",
+  "color": "#ffd65a",
+  "n": 6441
+ },
+ {
+  "id": 4,
+  "label": "Batuan gunungapi Tersier",
+  "color": "#c87850",
+  "n": 1831
+ },
+ {
+  "id": 5,
+  "label": "Sedimen Paleogen (Paleosen-Oligosen)",
+  "color": "#f0aa6e",
+  "n": 1567
+ },
+ {
+  "id": 6,
+  "label": "Batuan Kapur (Kretaseus)",
+  "color": "#8cc36e",
+  "n": 1023
+ },
+ {
+  "id": 7,
+  "label": "Batuan Jura-Trias",
+  "color": "#5aafc8",
+  "n": 579
+ },
+ {
+  "id": 8,
+  "label": "Batuan Paleozoikum / Pra-Tersier",
+  "color": "#96a0d7",
+  "n": 844
+ },
+ {
+  "id": 9,
+  "label": "Batuan intrusi (plutonik)",
+  "color": "#e15064",
+  "n": 2632
+ },
+ {
+  "id": 10,
+  "label": "Batuan malihan, tektonit, bancuh",
+  "color": "#9678be",
+  "n": 1044
+ },
+ {
+  "id": 11,
+  "label": "Ultramafik / ofiolit",
+  "color": "#32875a",
+  "n": 514
+ },
+ {
+  "id": 12,
+  "label": "Tidak terklasifikasi",
+  "color": "#b9b9b9",
+  "n": 577
+ }
+]
