@@ -1402,7 +1402,7 @@ render();
 <div id="exp-period" class="exp-seg">
 <button data-p="harian" class="on">Harian</button>
 <button data-p="mingguan">Mingguan</button>
-<button data-p="bulanan">Bulanan</button>
+<button data-p="bulanan">Bulanan</button> <button data-p="tahunan">Tahunan</button>
 <button data-p="semua">Semua data</button>
 </div>
 <div id="exp-rangewrap"><label>Pilih rentang</label>
@@ -1435,6 +1435,7 @@ render();
     var val=rangeSel.value;
     if(period==='harian')return DATA.filter(function(d){return d.date===val;});
     if(period==='mingguan')return DATA.filter(function(d){return mondayOf(d.date)===val;});
+    if(period==='tahunan')return DATA.filter(function(d){return d.date.slice(0,4)===val;});
     return DATA.filter(function(d){return d.date.slice(0,7)===val;});
   }
   function info(){document.getElementById('exp-info').textContent=itemsFor().length+' kejadian akan diekspor.';}
@@ -1447,6 +1448,9 @@ render();
     }else if(period==='mingguan'){
       var w={};DATA.forEach(function(d){var k=mondayOf(d.date);w[k]=(w[k]||0)+1;});
       Object.keys(w).sort().reverse().forEach(function(k){opts.push([k,tglPanjang(k)+' - '+tglPanjang(addDays(k,6))+' ('+w[k]+' kejadian)']);});
+    }else if(period==='tahunan'){
+      var y={};DATA.forEach(function(d){var k=d.date.slice(0,4);y[k]=(y[k]||0)+1;});
+      Object.keys(y).sort().reverse().forEach(function(k){opts.push([k,'Tahun '+k+' ('+y[k]+' kejadian)']);});
     }else{
       var m={};DATA.forEach(function(d){var k=d.date.slice(0,7);m[k]=(m[k]||0)+1;});
       Object.keys(m).sort().reverse().forEach(function(k){var p=k.split('-');opts.push([k,BLN[parseInt(p[1])-1]+' '+p[0]+' ('+m[k]+' kejadian)']);});
@@ -1478,7 +1482,7 @@ render();
     var bd={style:D.BorderStyle.SINGLE,size:4,color:'999999'},bs={top:bd,bottom:bd,left:bd,right:bd},cw=[1606,1606,1606,1606,1607,1607];
     ch.push(new D.Table({columnWidths:cw,layout:D.TableLayoutType.FIXED,width:{size:9638,type:D.WidthType.DXA},rows:[new D.TableRow({children:S.kotak.map(function(k,i){
       return new D.TableCell({borders:bs,width:{size:cw[i],type:D.WidthType.DXA},margins:{top:80,bottom:80,left:80,right:80},shading:{type:D.ShadingType.CLEAR,color:'auto',fill:'FFF8C2'},
-        children:[new P({alignment:D.AlignmentType.CENTER,children:[new R({text:String(k[1]),bold:true,size:28,font:'Calibri'})]}),new P({alignment:D.AlignmentType.CENTER,children:[new R({text:k[0],size:15,font:'Calibri',color:'444444'})]})]});})})]}));
+        children:[new P({alignment:D.AlignmentType.CENTER,children:[new R({text:String(k[1]),bold:true,size:k[1].toString().length>8?22:28,font:'Calibri'})]}),new P({alignment:D.AlignmentType.CENTER,children:[new R({text:k[0],size:15,font:'Calibri',color:'444444'})]})]});})})]}));
     ch=ch.concat(table({title:'Rekapitulasi per Provinsi',head:SK_HEAD,rows:S.rows}));
     ch.push(para(S.catatan,{it:true,size:15,before:160}));
     return ch;
@@ -1510,6 +1514,7 @@ render();
     var val=rangeSel.value;
     if(period==='harian')return val;
     if(period==='mingguan')return 'pekan_'+val;
+    if(period==='tahunan')return 'tahun_'+val;
     return val;
   }
   function download(name,mime,text){
@@ -1665,11 +1670,12 @@ render();
   // ---- WORD ----
   function exportWord(items){
     var val=rangeSel.value;var now=new Date();var jam=pad(now.getHours())+'.'+pad(now.getMinutes());
-    var judul=period==='harian'?'Harian':(period==='mingguan'?'Mingguan':(period==='bulanan'?'Bulanan':'Rekap'));
+    var judul=period==='harian'?'Harian':(period==='mingguan'?'Mingguan':(period==='bulanan'?'Bulanan':(period==='tahunan'?'Tahunan':'Rekap')));
     var subtitle;
     if(period==='harian'){subtitle='Update '+namaHari(val)+', '+tglPanjang(val)+' '+jam+' WIB';}
     else if(period==='mingguan'){subtitle='Update Pekan '+tglPanjang(val)+' - '+tglPanjang(addDays(val,6))+' '+jam+' WIB';}
     else if(period==='bulanan'){var pp=val.split('-');subtitle='Update '+BLN[parseInt(pp[1])-1]+' '+pp[0]+' '+jam+' WIB';}
+    else if(period==='tahunan'){subtitle='Update Tahun '+val+' '+jam+' WIB';}
     else{subtitle='Update seluruh data, '+jam+' WIB';}
     var showDate=period!=='harian';
     if(window.SIG_SINGKAT)judul='Singkat '+judul;
@@ -1728,7 +1734,7 @@ render();
   document.getElementById('exp-dl').onclick=function(){
     var items=itemsFor().slice().sort(function(a,b){return a.date===b.date?(a.prov+a.kab).localeCompare(b.prov+b.kab):a.date.localeCompare(b.date);});
     if(!items.length){alert('Tidak ada kejadian pada pilihan ini.');return;}
-    if(fmt==='excel'&&window.SIG_SINGKAT){var sv=rangeSel.value,sub=period==='semua'?'Seluruh data':(period==='harian'?namaHari(sv)+', '+tglPanjang(sv):(period==='mingguan'?'Pekan '+tglPanjang(sv)+' - '+tglPanjang(addDays(sv,6)):BLN[parseInt(sv.split('-')[1])-1]+' '+sv.split('-')[0]));loadXLSX(function(){singkatXLSX(items,'Periode: '+sub);});modal.classList.remove('open');return;}
+    if(fmt==='excel'&&window.SIG_SINGKAT){var sv=rangeSel.value,sub=period==='semua'?'Seluruh data':period==='tahunan'?'Tahun '+sv:(period==='harian'?namaHari(sv)+', '+tglPanjang(sv):(period==='mingguan'?'Pekan '+tglPanjang(sv)+' - '+tglPanjang(addDays(sv,6)):BLN[parseInt(sv.split('-')[1])-1]+' '+sv.split('-')[0]));loadXLSX(function(){singkatXLSX(items,'Periode: '+sub);});modal.classList.remove('open');return;}
     if(fmt==='excel'){loadXLSX(function(ok){if(ok)exportXLSX(items);else{alert('Pustaka Excel (.xlsx) gagal dimuat (cek internet). Diunduh dalam format .xls satu sheet.');exportExcel(items);}});}
     else{exportWord(items);return;}
     modal.classList.remove('open');
