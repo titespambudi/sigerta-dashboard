@@ -905,8 +905,9 @@ const darkLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/service
 darkLayer.on('tileload',()=>{tileLoaded=true;});
 const darkRef=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{
   attribution:'Labels &copy; Esri',maxZoom:16,crossOrigin:true,pane:'shadowPane'});
-darkLayer.addTo(map);
-darkRef.addTo(map);
+// Default peta dasar: citra satelit + label (permintaan pengguna 2026-12-21; opsi 'Peta gelap' dihapus)
+tileLayer.addTo(map);
+labelLayer.addTo(map);
 // Lapisan Zona Kerentanan Gerakan Tanah (ZKGT) — ubin PNG lokal di docs/zkgt/{z}/{x}/{y}.png
 // dibuat dari zkgt_indonesia.gpkg (kolom Unsur), palet baku peta ZKGT PVMBG.
 const ZKGT_BASE=/dashboard_gerakan_tanah_[^/]*\.html$/i.test(decodeURIComponent(location.pathname))?'docs/zkgt/':'zkgt/';
@@ -961,7 +962,7 @@ const zkgtBaseTiles=L.tileLayer(ZKGT_BASE+'{z}/{x}/{y}.png',{minZoom:4,maxNative
 const zkgtBase=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:16,crossOrigin:true}),zkgtBaseTiles]);
 map.on('baselayerchange',e=>{if(e.layer===zkgtBase){zkgtLegend.addTo(map);}else if(!map.hasLayer(zkgtLayer)){zkgtLegend.remove();}
   setTimeout(()=>map.getContainer().classList.toggle('zk-on',map.hasLayer(zkgtLayer)||map.hasLayer(geoBase)||map.hasLayer(zkgtBase)),0);});
-L.control.layers({'Peta gelap':darkLayer,'Peta ZKGT':zkgtBase,'Relief DEMNAS':demBase,'Peta geologi':geoBase,'Citra satelit':tileLayer},{'Zona Kerentanan Gerakan Tanah (ZKGT)':zkgtLayer},{collapsed:true,position:'topright'}).addTo(map);
+L.control.layers({'Citra satelit':tileLayer,'Peta ZKGT':zkgtBase,'Relief DEMNAS':demBase,'Peta geologi':geoBase},{'Zona Kerentanan Gerakan Tanah (ZKGT)':zkgtLayer},{collapsed:true,position:'topright'}).addTo(map);
 // label menyesuaikan peta dasar (hindari teks ganda)
 map.on('baselayerchange',e=>{
   if(e.layer===tileLayer){map.removeLayer(darkRef);labelLayer.addTo(map);}
