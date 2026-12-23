@@ -1410,6 +1410,10 @@ html #exp-modal.nataru .exp-seg button{background:#0a1e16!important;color:#cfe0d
 html #exp-modal.nataru .exp-seg button.on{background:#1f7a55!important;color:#fff!important;border-color:#5fd38a!important}
 html #exp-modal.nataru #exp-period button.on{background:#b32c36!important;border-color:#ffd65a!important}
 html #exp-modal.nataru #exp-range{background:#0a1e16!important;color:#fdf8e8!important;border-color:#2f5a48!important}
+#rg-tgl{display:none;grid-template-columns:1fr 1fr;gap:0 10px}
+#rg-tgl.on{display:grid}
+#rg-tgl input{width:100%;box-sizing:border-box;background:#141413;color:#f6f4ea;color-scheme:dark;border:1px solid rgba(236,224,150,.2);border-radius:10px;padding:9px 10px;font-size:14px;font-family:inherit}
+html[data-theme="light"] #rg-tgl input{background:#fff;color:var(--ink);color-scheme:light;border-color:var(--line-strong)}
 #nat-tgl{display:none}
 /* Dialog Piket Nataru: pilihan Periode disembunyikan, cukup rentang tanggal */
 #exp-modal.nataru #exp-period,#exp-modal.nataru #exp-period-lb{display:none}
@@ -1448,10 +1452,12 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
 <button data-p="mingguan">Mingguan</button>
 <button data-p="bulanan">Bulanan</button> <button data-p="tahunan">Tahunan</button>
 <button data-p="semua">Semua data</button>
+<button data-p="rentang">Rentang tanggal</button>
 <button data-p="nataru">Piket Nataru</button>
 </div>
 <div id="exp-rangewrap"><label>Pilih rentang</label>
 <select id="exp-range"></select></div>
+<div id="rg-tgl"><div><label for="rg-dari">Dari tanggal</label><input type="date" id="rg-dari"></div><div><label for="rg-sampai">Sampai tanggal</label><input type="date" id="rg-sampai"></div></div>
 <div id="nat-tgl"><div><label for="nat-dari">Dari tanggal</label><select id="nat-dari"></select></div><div><label for="nat-sampai">Sampai tanggal</label><select id="nat-sampai"></select></div><button type="button" id="nat-penuh">Seluruh periode (17 Desember - 6 Januari)</button></div>
 <div id="exp-info"></div>
 <div class="exp-row">
@@ -1495,7 +1501,15 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
   document.getElementById('nat-penuh').onclick=function(){natIsiTanggal();info();};
   function natRentang(y){var a=natPenuh(y)?natMulai(y):natD.value,b=natPenuh(y)?natAkhir(y):natS.value;return a===b?namaHari(a)+', '+tglPanjang(a):tglPanjang(a)+' - '+tglPanjang(b);}
   function natLabel(y){var t=natItems(y).reduce(function(m,d){return d.date>m?d.date:m;},''),b=natPenuh(y)?natAkhir(y):natS.value;return 'Piket Nataru '+natNama(y)+', '+natRentang(y)+(t&&t<b?' (kejadian terakhir tercatat '+tglPanjang(t)+')':'');}
+  // Rentang tanggal bebas untuk Ekspor Laporan biasa (urutan tanggal boleh terbalik)
+  var rgD=document.getElementById('rg-dari'),rgS=document.getElementById('rg-sampai');
+  function rgAB(){return rgD.value&&rgS.value?[rgD.value,rgS.value].sort():null;}
+  function rgTeks(){var q=rgAB();return !q?'':q[0]===q[1]?namaHari(q[0])+', '+tglPanjang(q[0]):tglPanjang(q[0])+' - '+tglPanjang(q[1]);}
+  function rgPanjang(){var q=rgAB();return !!q&&q[1]>addDays(q[0],61);}
+  function rgIsi(){var a=DATA.map(function(d){return d.date;}).sort(),t=a[a.length-1];rgD.min=rgS.min=a[0];rgD.max=rgS.max=t>iso(new Date())?t:iso(new Date());if(!rgD.value||!rgS.value){rgD.value=t.slice(0,8)+'01';rgS.value=t;}}
+  rgD.onchange=rgS.onchange=rgD.oninput=rgS.oninput=function(){info();};
   function itemsFor(){
+    if(period==='rentang'){var q=rgAB();return q?DATA.filter(function(d){return d.date>=q[0]&&d.date<=q[1];}):[];}
     if(period==='semua')return DATA.slice();
     var val=rangeSel.value;
     if(period==='harian')return DATA.filter(function(d){return d.date===val;});
@@ -1504,13 +1518,15 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     if(period==='tahunan')return DATA.filter(function(d){return d.date.slice(0,4)===val;});
     return DATA.filter(function(d){return d.date.slice(0,7)===val;});
   }
-  function info(){natTema();document.getElementById('exp-info').textContent=itemsFor().length+' kejadian akan diekspor.';}
+  function info(){natTema();document.getElementById('exp-info').textContent=period==='rentang'&&!rgAB()?'Isi kedua tanggal terlebih dahulu.':itemsFor().length+' kejadian akan diekspor.'+(period==='rentang'?' '+rgTeks()+'.':'');}
   function natTema(){
     var on=period==='nataru',y=rangeSel.value;document.getElementById('exp-modal').classList.toggle('nataru',on);
     if(on&&y){document.getElementById('nat-th').textContent=natNama(y);document.getElementById('nat-rentang').textContent=natRentang(y);document.getElementById('nat-penuh').disabled=natPenuh(y);}
   }
   function buildOptions(){
-    if(period==='semua'){rangeWrap.style.display='none';info();return;}
+    document.getElementById('rg-tgl').classList.toggle('on',period==='rentang');
+    if(period==='rentang')rgIsi();
+    if(period==='semua'||period==='rentang'){rangeWrap.style.display='none';info();return;}
     rangeWrap.style.display='';
     rangeSel.innerHTML='';var opts=[];
     if(period==='harian'){
@@ -1588,6 +1604,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
 
   function rangeName(){
     if(period==='semua')return 'semua_data';
+    if(period==='rentang'){var q=rgAB();return q[0]===q[1]?q[0]:q[0]+'_sd_'+q[1];}
     var val=rangeSel.value;
     if(period==='harian')return val;
     if(period==='mingguan')return 'pekan_'+val;
@@ -1783,7 +1800,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     TBL.forEach(function(t){if(t.sec!==sec){sec=t.sec;ch.push(para(sec==='Ringkasan'?'A. Ringkasan':(sec==='Wilayah'?'B. Wilayah Terdampak':'C. Tindak Lanjut Penanganan'),{bold:true,size:23,before:240,after:40}));
         if(sec==='Tindak Lanjut'){try{var H=tlHitung(items),c5=chartImg('bar',H.st.map(function(x){return x[0];}),H.st.map(function(x){return x[1];}),H.st.map(function(x){return TL_SC[TL_ST.indexOf(x[0])];}),'Status penanganan',true);ch.push(img(c5.u8,c5.w,c5.h));
           if(H.jn.length){var c6=chartImg('bar',H.jn.map(function(x){return x[0];}),H.jn.map(function(x){return x[1];}),'#1f7a55','Jenis tindak lanjut',true);ch.push(img(c6.u8,c6.w,c6.h));}}catch(e){console.error(e);}}
-        if(sec==='Ringkasan'){try{var by={};items.forEach(function(d){var k=period==='bulanan'||period==='mingguan'||period==='nataru'?d.date:d.date.slice(0,7);by[k]=(by[k]||0)+1;});var ks=Object.keys(by).sort();
+        if(sec==='Ringkasan'){try{var by={};items.forEach(function(d){var k=period==='bulanan'||period==='mingguan'||period==='nataru'||(period==='rentang'&&!rgPanjang())?d.date:d.date.slice(0,7);by[k]=(by[k]||0)+1;});var ks=Object.keys(by).sort();
           if(ks.length>1){var c1=chartImg('bar',ks.map(function(k){return k.length===10?(+k.slice(8))+'/'+(+k.slice(5,7)):BLN[+k.slice(5,7)-1].slice(0,3)+' '+k.slice(2,4);}),ks.map(function(k){return by[k];}),null,'Tren kejadian',false);ch.push(img(c1.u8,c1.w,c1.h));}
           var jm={};items.forEach(function(d){var k=d.jenis||'Tidak diketahui';jm[k]=(jm[k]||0)+1;});var jk=Object.keys(jm).sort(function(a,b){return jm[b]-jm[a];}).slice(0,10);
           var c2=chartImg('bar',jk,jk.map(function(k){return jm[k];}),null,'Jenis gerakan tanah',true);ch.push(img(c2.u8,c2.w,c2.h));
@@ -1831,13 +1848,14 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
   // ---- WORD ----
   function exportWord(items){
     var val=rangeSel.value;var now=new Date();var jam=pad(now.getHours())+'.'+pad(now.getMinutes());
-    var judul=period==='harian'?'Harian':(period==='mingguan'?'Mingguan':(period==='bulanan'?'Bulanan':(period==='tahunan'?'Tahunan':(period==='nataru'?'Piket Nataru':'Rekap'))));
+    var judul=period==='harian'?'Harian':(period==='mingguan'?'Mingguan':(period==='bulanan'?'Bulanan':(period==='tahunan'?'Tahunan':(period==='nataru'?'Piket Nataru':(period==='rentang'?'Periodik':'Rekap')))));
     var subtitle;
     if(period==='harian'){subtitle='Update '+namaHari(val)+', '+tglPanjang(val)+' '+jam+' WIB';}
     else if(period==='mingguan'){subtitle='Update Pekan '+tglPanjang(val)+' - '+tglPanjang(addDays(val,6))+' '+jam+' WIB';}
     else if(period==='bulanan'){var pp=val.split('-');subtitle='Update '+BLN[parseInt(pp[1])-1]+' '+pp[0]+' '+jam+' WIB';}
     else if(period==='tahunan'){subtitle='Update Tahun '+val+' '+jam+' WIB';}
     else if(period==='nataru'){subtitle=natLabel(val)+'. Update '+tglPanjang(iso(now))+' '+jam+' WIB';}
+    else if(period==='rentang'){subtitle='Periode '+rgTeks()+'. Update '+tglPanjang(iso(now))+' '+jam+' WIB';}
     else{subtitle='Update seluruh data, '+jam+' WIB';}
     var showDate=period!=='harian';
     if(window.SIG_SINGKAT)judul='Singkat '+judul;
@@ -1887,18 +1905,18 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     sheet('Ringkasan',TB.filter(function(t){return t.sec==='Ringkasan';}));
     [['Provinsi Terdampak','Per Provinsi'],['Kabupaten/Kota Terdampak','Per Kabupaten-Kota'],['Kecamatan Terdampak','Per Kecamatan'],['Lokasi Rawan Berulang','Lokasi Berulang']].forEach(function(x){var t=TB.filter(function(t){return t.title===x[0];});if(t.length)sheet(x[1],t);});
     if(period==='nataru')sheet('Tindak Lanjut',TB.filter(function(t){return t.sec==='Tindak Lanjut';}));
-    XLSX.writeFile(wb,'Piket_'+(period==='nataru'?'Nataru':'Harian')+'_Gerakan_Tanah_'+rangeName()+'.xlsx');
+    XLSX.writeFile(wb,'Piket_'+(period==='nataru'?'Nataru':(period==='rentang'?'Periodik':'Harian'))+'_Gerakan_Tanah_'+rangeName()+'.xlsx');
   }
   function exportExcel(items){
     var thead='<tr>'+COLS.map(function(c){return '<th style="background:#f0d500;border:1px solid #999;white-space:nowrap">'+xesc(c)+'</th>';}).join('')+'</tr>';
     var body=items.map(function(d){return '<tr>'+rowFor(d).map(function(c){return '<td style="border:1px solid #ccc;mso-number-format:\\@">'+xesc(c)+'</td>';}).join('')+'</tr>';}).join('');
     var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Piket 2026</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table border="1" cellspacing="0">'+thead+body+'</table></body></html>';
-    download('Piket_'+(period==='nataru'?'Nataru':'Harian')+'_Gerakan_Tanah_'+rangeName()+'.xls','application/vnd.ms-excel',html);
+    download('Piket_'+(period==='nataru'?'Nataru':(period==='rentang'?'Periodik':'Harian'))+'_Gerakan_Tanah_'+rangeName()+'.xls','application/vnd.ms-excel',html);
   }
   document.getElementById('exp-dl').onclick=function(){
     var items=itemsFor().slice().sort(function(a,b){return a.date===b.date?(a.prov+a.kab).localeCompare(b.prov+b.kab):a.date.localeCompare(b.date);});
     if(!items.length){alert('Tidak ada kejadian pada pilihan ini.');return;}
-    if(fmt==='excel'&&window.SIG_SINGKAT){var sv=rangeSel.value,sub=period==='semua'?'Seluruh data':period==='nataru'?natLabel(sv):period==='tahunan'?'Tahun '+sv:(period==='harian'?namaHari(sv)+', '+tglPanjang(sv):(period==='mingguan'?'Pekan '+tglPanjang(sv)+' - '+tglPanjang(addDays(sv,6)):BLN[parseInt(sv.split('-')[1])-1]+' '+sv.split('-')[0]));loadXLSX(function(){singkatXLSX(items,'Periode: '+sub);});modal.classList.remove('open');return;}
+    if(fmt==='excel'&&window.SIG_SINGKAT){var sv=rangeSel.value,sub=period==='semua'?'Seluruh data':period==='rentang'?rgTeks():period==='nataru'?natLabel(sv):period==='tahunan'?'Tahun '+sv:(period==='harian'?namaHari(sv)+', '+tglPanjang(sv):(period==='mingguan'?'Pekan '+tglPanjang(sv)+' - '+tglPanjang(addDays(sv,6)):BLN[parseInt(sv.split('-')[1])-1]+' '+sv.split('-')[0]));loadXLSX(function(){singkatXLSX(items,'Periode: '+sub);});modal.classList.remove('open');return;}
     if(fmt==='excel'){loadXLSX(function(ok){if(ok)exportXLSX(items);else{alert('Pustaka Excel (.xlsx) gagal dimuat (cek internet). Diunduh dalam format .xls satu sheet.');exportExcel(items);}});}
     else{exportWord(items);return;}
     modal.classList.remove('open');
