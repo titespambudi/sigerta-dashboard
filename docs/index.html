@@ -1410,6 +1410,12 @@ html #exp-modal.nataru .exp-seg button{background:#0a1e16!important;color:#cfe0d
 html #exp-modal.nataru .exp-seg button.on{background:#1f7a55!important;color:#fff!important;border-color:#5fd38a!important}
 html #exp-modal.nataru #exp-period button.on{background:#b32c36!important;border-color:#ffd65a!important}
 html #exp-modal.nataru #exp-range{background:#0a1e16!important;color:#fdf8e8!important;border-color:#2f5a48!important}
+#nat-tgl{display:none}
+#exp-modal.nataru #nat-tgl{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#nat-tgl select{width:100%;background:#0a1e16;color:#fdf8e8;border:1px solid #2f5a48;border-radius:10px;padding:10px 8px;font-size:13px;font-family:inherit}
+#nat-penuh{grid-column:1/-1;margin-top:8px;background:transparent;color:#ffd65a;border:1px dashed #d9b047;border-radius:9px;padding:8px;font-family:inherit;font-size:12px;cursor:pointer}
+#nat-penuh:disabled{opacity:.55;cursor:default}
+#exp-modal.nataru #exp-rangewrap.satu{display:none}
 html #exp-modal.nataru #exp-info{color:#ffd65a!important}
 html #exp-modal.nataru .exp-dl{background:#ffd65a!important;color:#3a1206!important}
 html #exp-modal.nataru .exp-dl:hover{background:#ffe08a!important}
@@ -1444,6 +1450,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
 </div>
 <div id="exp-rangewrap"><label>Pilih rentang</label>
 <select id="exp-range"></select></div>
+<div id="nat-tgl"><div><label for="nat-dari">Dari tanggal</label><select id="nat-dari"></select></div><div><label for="nat-sampai">Sampai tanggal</label><select id="nat-sampai"></select></div><button type="button" id="nat-penuh">Seluruh periode (17 Desember - 6 Januari)</button></div>
 <div id="exp-info"></div>
 <div class="exp-row">
 <button class="exp-btn exp-cancel" id="exp-cancel">Batal</button>
@@ -1472,20 +1479,33 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
   function natAkhir(y){return (+y+1)+'-01-06';}
   function natNama(y){return y+'/'+(+y+1);}
   function natItems(y){return DATA.filter(function(d){return d.date>=natMulai(y)&&d.date<=natAkhir(y);});}
-  function natLabel(y){var a=natItems(y).map(function(d){return d.date;}).sort(),t=a[a.length-1];return 'Piket Nataru '+natNama(y)+', '+tglPanjang(natMulai(y))+' - '+tglPanjang(natAkhir(y))+(t&&t<natAkhir(y)?' (kejadian terakhir tercatat '+tglPanjang(t)+')':'');}
+  // Pilihan tanggal di dalam periode Piket Nataru (bawaan: seluruh periode)
+  var natD=document.getElementById('nat-dari'),natS=document.getElementById('nat-sampai');
+  function natPenuh(y){return !natD.value||(natD.value===natMulai(y)&&natS.value===natAkhir(y));}
+  function natPilih(y){return natPenuh(y)?natItems(y):natItems(y).filter(function(d){return d.date>=natD.value&&d.date<=natS.value;});}
+  function natIsiTanggal(){
+    var y=rangeSel.value,n={},h='';if(!y)return;natItems(y).forEach(function(d){n[d.date]=(n[d.date]||0)+1;});
+    for(var t=natMulai(y);t<=natAkhir(y);t=addDays(t,1)){var p=t.split('-');h+='<option value="'+t+'">'+namaHari(t)+', '+(+p[2])+' '+BLN[+p[1]-1].slice(0,3)+' '+p[0]+' ('+(n[t]||0)+')</option>';}
+    natD.innerHTML=h;natS.innerHTML=h;natD.value=natMulai(y);natS.value=natAkhir(y);
+  }
+  natD.onchange=function(){if(natS.value<natD.value)natS.value=natD.value;info();};
+  natS.onchange=function(){if(natD.value>natS.value)natD.value=natS.value;info();};
+  document.getElementById('nat-penuh').onclick=function(){natIsiTanggal();info();};
+  function natRentang(y){var a=natPenuh(y)?natMulai(y):natD.value,b=natPenuh(y)?natAkhir(y):natS.value;return a===b?namaHari(a)+', '+tglPanjang(a):tglPanjang(a)+' - '+tglPanjang(b);}
+  function natLabel(y){var t=natItems(y).reduce(function(m,d){return d.date>m?d.date:m;},''),b=natPenuh(y)?natAkhir(y):natS.value;return 'Piket Nataru '+natNama(y)+', '+natRentang(y)+(t&&t<b?' (kejadian terakhir tercatat '+tglPanjang(t)+')':'');}
   function itemsFor(){
     if(period==='semua')return DATA.slice();
     var val=rangeSel.value;
     if(period==='harian')return DATA.filter(function(d){return d.date===val;});
     if(period==='mingguan')return DATA.filter(function(d){return mondayOf(d.date)===val;});
-    if(period==='nataru')return natItems(val);
+    if(period==='nataru')return natPilih(val);
     if(period==='tahunan')return DATA.filter(function(d){return d.date.slice(0,4)===val;});
     return DATA.filter(function(d){return d.date.slice(0,7)===val;});
   }
   function info(){natTema();document.getElementById('exp-info').textContent=itemsFor().length+' kejadian akan diekspor.';}
   function natTema(){
     var on=period==='nataru',y=rangeSel.value;document.getElementById('exp-modal').classList.toggle('nataru',on);
-    if(on&&y){document.getElementById('nat-th').textContent=natNama(y);document.getElementById('nat-rentang').textContent=tglPanjang(natMulai(y))+' - '+tglPanjang(natAkhir(y));}
+    if(on&&y){document.getElementById('nat-th').textContent=natNama(y);document.getElementById('nat-rentang').textContent=natRentang(y);document.getElementById('nat-penuh').disabled=natPenuh(y);}
   }
   function buildOptions(){
     if(period==='semua'){rangeWrap.style.display='none';info();return;}
@@ -1507,6 +1527,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
       Object.keys(m).sort().reverse().forEach(function(k){var p=k.split('-');opts.push([k,BLN[parseInt(p[1])-1]+' '+p[0]+' ('+m[k]+' kejadian)']);});
     }
     opts.forEach(function(o){var el=document.createElement('option');el.value=o[0];el.textContent=o[1];rangeSel.appendChild(el);});
+    rangeWrap.classList.toggle('satu',opts.length<2);if(period==='nataru')natIsiTanggal();
     info();
   }
   function segSet(sel,attr,val,cb){Array.prototype.forEach.call(document.querySelectorAll(sel+' button'),function(b){b.onclick=function(){var nv=b.getAttribute(attr);Array.prototype.forEach.call(document.querySelectorAll(sel+' button'),function(x){x.classList.remove('on');});b.classList.add('on');cb(nv);};});}
@@ -1556,7 +1577,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     if(window.XLSX){var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:28},{wch:30}].concat(SK_HEAD.slice(2).map(function(h){return {wch:Math.max(9,h.length+2)};}));XLSX.utils.book_append_sheet(wb,ws,'Laporan Singkat');XLSX.writeFile(wb,'Laporan_Singkat_'+(period==='nataru'?'Piket_Nataru_':'')+'Gerakan_Tanah_'+rangeName()+'.xlsx');}
     else{download('Laporan_Singkat_'+(period==='nataru'?'Piket_Nataru_':'')+'Gerakan_Tanah_'+rangeName()+'.xls','application/vnd.ms-excel','<html><head><meta charset="utf-8"></head><body><table border="1">'+aoa.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+esc(String(x))+'</td>';}).join('')+'</tr>';}).join('')+'</table></body></html>');}
   }
-  rangeSel.onchange=info;
+  rangeSel.onchange=function(){if(period==='nataru')natIsiTanggal();info();};
   var modal=document.getElementById('exp-modal');
   document.getElementById('exp-fab').onclick=function(){modal.classList.add('open');buildOptions();document.getElementById('exp-dl').textContent = fmt==='excel'?'Unduh .xlsx':'Unduh .docx';};
   document.getElementById('exp-nataru').onclick=function(){document.getElementById('exp-fab').click();document.querySelector('#exp-period button[data-p="nataru"]').click();};
@@ -1569,7 +1590,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     if(period==='harian')return val;
     if(period==='mingguan')return 'pekan_'+val;
     if(period==='tahunan')return 'tahun_'+val;
-    if(period==='nataru')return val+'-'+(+val+1);
+    if(period==='nataru')return val+'-'+(+val+1)+(natPenuh(val)?'':'_'+natD.value+(natS.value===natD.value?'':'_sd_'+natS.value));
     return val;
   }
   function download(name,mime,text){
