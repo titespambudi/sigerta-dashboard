@@ -1594,6 +1594,24 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     return [{sec:'Tindak Lanjut',title:'Status Penanganan',note:'Status menurut berita terakhir yang terbaca, bukan pemantauan langsung.',head:['Status Penanganan','Jumlah','Persentase'],rows:h.st.map(function(x){return [x[0],x[1],ps(x[1])];}),wt:[3.4,.9,1.1],W:6200},
       {sec:'Tindak Lanjut',title:'Jenis Tindak Lanjut',note:'Satu kejadian dapat memiliki lebih dari satu jenis tindak lanjut.',head:['Jenis Tindak Lanjut','Jumlah','Persentase'],rows:h.jn.map(function(x){return [x[0],x[1],ps(x[1])];}),wt:[3.4,.9,1.1],W:6200},
       {sec:'Tindak Lanjut',title:'Tindak Lanjut per Kejadian',head:['No','Tanggal','Lokasi','Tindak Lanjut','Rencana Lanjutan','Status'],rows:items.map(function(d,i){return [i+1,tglPanjang(d.date),[kecNm(d.kec),kabLabel(d.kab),d.prov].filter(Boolean).join(', '),tlTeks(d),d.tl_rencana||'-',tlStatus(d)+(d.tl_per?' (per '+d.tl_per+')':'')];}),wt:[.5,1.15,1.7,4.2,2.3,1.5],W:9638}];}
+  // Kolom "Dampak" dan "Tindak Lanjut/Keterangan" format Laporan Kebencanaan Geologi Nasional, disusun dari narasi dan tindak_lanjut
+  function kalimat(t){return (t||'').split(/(?<=\.)\s+(?=[A-Z])/).map(function(x){return x.trim();}).filter(Boolean);}
+  var RE_KORBAN=/^(Tidak ada korban|Tidak dilaporkan adanya korban|Korban jiwa dipastikan|Hingga berita diturunkan belum ada laporan korban)/;
+  function dampakTeks(d){if(d.dampak)return d.dampak;
+    var k=kalimat(d.narasi).slice(1).filter(function(x){return !RE_KORBAN.test(x)&&!/^(Longsor|Kejadian|Longsoran) (dipicu|terjadi|diperkirakan)/.test(x)&&!/(dibersihkan|[Mm]embersihkan|Pembersihan|dikerahkan untuk|dievakuasi dan jalan|bergotong royong|memotong pohon|Menurut BPBD)/.test(x);});
+    return k.join(' ')||d.ket||'-';}
+  function tlButir(d){var b=kalimat(d.tindak_lanjut);if(!b.length)b=['Tindak lanjut belum disebut dalam berita.'];
+    if(d.tl_rencana)b.push('Rencana: '+d.tl_rencana);
+    kalimat(d.narasi).forEach(function(x){if(RE_KORBAN.test(x))b.push(x);});return b;}
+  // Plot titik kejadian di peta prakiraan resmi (docs/prakiraan_nataru.js, dibuat tools/pasang_prakiraan.py)
+  function muatPrakiraan(){return new Promise(function(res){if(window.SIG_PRAKIRAAN)return res(window.SIG_PRAKIRAAN);var sc=document.createElement('script');sc.src=ZKGT_BASE.replace('zkgt/','')+'prakiraan_nataru.js';sc.onload=function(){res(window.SIG_PRAKIRAAN||null);};sc.onerror=function(){res(null);};document.head.appendChild(sc);});}
+  async function petaPrakiraan(items){var G=await muatPrakiraan();if(!G)return null;
+    var im=await new Promise(function(res){var i=new Image();i.onload=function(){res(i);};i.onerror=function(){res(null);};i.src=G.src;});if(!im)return null;
+    var cv=document.createElement('canvas');cv.width=G.w;cv.height=G.h;var g=cv.getContext('2d'),n=0;g.drawImage(im,0,0);
+    function titik(x,y){g.beginPath();g.arc(x,y,12,0,7);g.lineWidth=8;g.strokeStyle='#fff';g.stroke();g.lineWidth=4.5;g.strokeStyle='#8b0f1f';g.stroke();}
+    items.forEach(function(d){if(d.lat==null||d.lng==null)return;n++;titik(G.lon[0]+d.lng*G.lon[1],G.lat[0]+d.lat*G.lat[1]);});
+    titik(G.legenda[0],G.legenda[1]);g.fillStyle='#000';g.font='24px "Times New Roman",serif';g.textBaseline='middle';g.fillText('Lokasi Gerakan Tanah',G.legenda[0]+26,G.legenda[1]);
+    return {url:cv.toDataURL('image/jpeg',.88),w:G.w,h:G.h,n:n,judul:G.judul};}
   function buildTables(items){
     var T=[],tot=grp(items,function(){return 'all';}).all||{n:0,md:0,hl:0,lk:0,ug:0,rr:0,rh:0,rt:0};
     var provs={},kabs={},kecs={};items.forEach(function(d){provs[d.prov]=1;kabs[d.prov+'|'+d.kab]=1;if(d.kec)kecs[d.kab+'|'+d.kec]=1;});
@@ -1691,6 +1709,22 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     var info=document.getElementById('exp-info');
     var ch=[para('Laporan '+judul+' Kejadian Gerakan Tanah/Tanah Longsor dan Banjir Bandang di Indonesia',{bold:true,size:24,after:40}),para(subtitle,{after:200})];
     var TBL=buildTables(items),sec='';
+    var PK=period==='nataru'?await petaPrakiraan(items):null;
+    // Tabel tindak lanjut format Laporan Kebencanaan Geologi Nasional: No | Lokasi | Waktu Kejadian | Dampak | Tindak Lanjut/Keterangan
+    function tabelTL(){
+      var cw=[480,1900,1330,3028,2900],SK=17,bk={style:D.BorderStyle.SINGLE,size:4,color:'404040'},bb={top:bk,bottom:bk,left:bk,right:bk};
+      function run(t,o){o=o||{};return new R({text:t,bold:!!o.b,italics:!!o.i,size:o.s||SK,font:FONT,color:o.c});}
+      function sel(ch,i,fill,va){return new D.TableCell({borders:bb,width:{size:cw[i],type:D.WidthType.DXA},shading:{type:D.ShadingType.CLEAR,color:'auto',fill:fill},margins:{top:60,bottom:60,left:80,right:80},verticalAlign:va||D.VerticalAlign.TOP,children:ch});}
+      var rows=[new D.TableRow({tableHeader:true,cantSplit:true,children:['No','Lokasi','Waktu Kejadian','Dampak','Tindak Lanjut/Keterangan'].map(function(t,i){return sel([new P({alignment:D.AlignmentType.CENTER,children:[run(t,{b:true,c:'FFFFFF',s:18})]})],i,'7A5F1D',D.VerticalAlign.CENTER);})})];
+      items.forEach(function(d,n){var f=n%2?'E7EBF5':'CDD5EA',src=((d.sumber||'')+' ; '+(d.tl_sumber||'')).split(' ; ').filter(function(u,i,a){return /^http/.test(u)&&a.indexOf(u)===i;});
+        rows.push(new D.TableRow({cantSplit:true,children:[
+          sel([new P({alignment:D.AlignmentType.CENTER,children:[run(String(n+1),{b:true})]})],0,'FFF2CC'),
+          sel([new P({spacing:{after:60},children:[run(kabLabel(d.kab)+', Provinsi '+d.prov,{b:true})]}),new P({children:[run([d.kampung,d.desa,d.kec].filter(Boolean).join(', ')||'-')]})],1,f),
+          sel([new P({children:[run(namaHari(d.date)+', '+tglPanjang(d.date)+(d.waktu?', '+(/^\d/.test(d.waktu)?'pukul ':'')+d.waktu:''))]})],2,f),
+          sel([new P({spacing:{after:80},children:[run(dampakTeks(d))]}),new P({children:[run('Sumber:',{s:14})]})].concat(src.map(function(u){return new P({children:[new D.ExternalHyperlink({link:u,children:[new R({text:u,style:'Hyperlink',size:13,font:FONT})]})]});})),3,f),
+          sel(tlButir(d).map(function(t){return new P({indent:{left:170,hanging:170},spacing:{after:50},children:[run('\u2022 '+t)]});}).concat([new P({spacing:{before:40},children:[run('Status: ',{b:true}),run(tlStatus(d)+(d.tl_per?' (per '+d.tl_per+')':''))]})]),4,f)]}));});
+      return [para('Tindak Lanjut per Kejadian',{bold:true,before:200,after:60}),new D.Table({rows:rows,columnWidths:cw,layout:D.TableLayoutType.FIXED,width:{size:9638,type:D.WidthType.DXA}})];
+    }
     TBL.forEach(function(t){if(t.sec!==sec){sec=t.sec;ch.push(para(sec==='Ringkasan'?'A. Ringkasan':(sec==='Wilayah'?'B. Wilayah Terdampak':'C. Tindak Lanjut Penanganan'),{bold:true,size:23,before:240,after:40}));
         if(sec==='Tindak Lanjut'){try{var H=tlHitung(items),c5=chartImg('bar',H.st.map(function(x){return x[0];}),H.st.map(function(x){return x[1];}),H.st.map(function(x){return TL_SC[TL_ST.indexOf(x[0])];}),'Status penanganan',true);ch.push(img(c5.u8,c5.w,c5.h));
           if(H.jn.length){var c6=chartImg('bar',H.jn.map(function(x){return x[0];}),H.jn.map(function(x){return x[1];}),'#1f7a55','Jenis tindak lanjut',true);ch.push(img(c6.u8,c6.w,c6.h));}}catch(e){console.error(e);}}
@@ -1701,8 +1735,12 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
           var ZO=['Sangat Rendah','Rendah','Menengah','Tinggi','Alur Aliran Bahan Rombakan','Badan air'],ZC=['#40e0f0','#2ecc2e','#f2ec14','#e020e0','#8c3c14','#5b7fa6'],zm={};items.forEach(function(d){if(d.zkgt)zm[d.zkgt]=(zm[d.zkgt]||0)+1;});var zk=ZO.filter(function(k){return zm[k];});
           if(zk.length){var c3=chartImg('bar',zk,zk.map(function(k){return zm[k];}),zk.map(function(k){return ZC[ZO.indexOf(k)];}),'Kejadian per Zona Kerentanan Gerakan Tanah',true);ch.push(img(c3.u8,c3.w,c3.h));}
         }catch(e){console.error(e);}}
+        if(sec==='Wilayah'&&period==='nataru'){
+          if(PK){ch.push(img(dataURLtoU8(PK.url),640,Math.round(640*PK.h/PK.w)));ch.push(new P({alignment:D.AlignmentType.CENTER,spacing:{after:40},children:[new R({text:'Sebaran Gerakan Tanah ('+PK.n+' kejadian)',bold:true,size:19,font:FONT})]}));
+            ch.push(new P({alignment:D.AlignmentType.CENTER,spacing:{after:160},children:[new R({text:'Peta dasar: Prakiraan Wilayah Potensi Terjadinya Gerakan Tanah '+PK.judul+' (PVMBG). Titik = pusat desa/kecamatan, bukan lokasi presisi.',italics:true,size:15,font:FONT})]}));}
+          else ch.push(para('Peta prakiraan tidak dapat dimuat (docs/prakiraan_nataru.js tidak ditemukan). Buka dashboard dari folder proyek atau versi online.',{it:true,size:16,after:120}));}
         if(sec==='Wilayah'){try{var pm={};items.forEach(function(d){pm[d.prov]=(pm[d.prov]||0)+1;});var pk=Object.keys(pm).sort(function(a,b){return pm[b]-pm[a];}).slice(0,15);if(pk.length>1){var c4=chartImg('bar',pk,pk.map(function(k){return pm[k];}),null,'Kejadian per provinsi',true);ch.push(img(c4.u8,c4.w,c4.h));}}catch(e){console.error(e);}}}
-      ch=ch.concat(table(t));});
+      ch=ch.concat(period==='nataru'&&t.title==='Tindak Lanjut per Kejadian'?tabelTL():table(t));});
     ch.push(para((period==='nataru'?'D':'C')+'. Rincian Kejadian',{bold:true,size:23,before:320,after:120}));
     var nf=0,np=0;
     for(var i=0;i<items.length;i++){var d=items[i];if(info)info.textContent='Menyusun laporan… '+(i+1)+'/'+items.length;
