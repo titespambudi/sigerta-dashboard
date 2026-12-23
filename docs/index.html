@@ -767,7 +767,8 @@ html[data-theme="light"] #exp-modal,html[data-theme="light"] #man-modal,html[dat
     galeri:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',
     daftar:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
     input:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-    ekspor:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>'};
+    ekspor:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+    nataru:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15.5l2 2 4-4"/>'};
   const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
   const PAGES=[
     {id:'peta',label:'Peta Sebaran',els:[q('.map-card')]},
@@ -783,7 +784,8 @@ html[data-theme="light"] #exp-modal,html[data-theme="light"] #man-modal,html[dat
       <div class="side-sec">Jelajah</div><nav class="side-nav" id="sideNav"></nav>
       <div class="side-sec">Kelola</div>
       <nav class="side-nav"><button type="button" data-act="man-fab">${svg('input')}<span>Input Manual</span></button>
-        <button type="button" data-act="exp-fab">${svg('ekspor')}<span>Ekspor Laporan</span></button></nav>
+        <button type="button" data-act="exp-fab">${svg('ekspor')}<span>Ekspor Laporan</span></button>
+        <button type="button" data-act="exp-nataru" title="Ekspor laporan Piket Nataru (17 Desember - 6 Januari)">${svg('nataru')}<span>Piket Nataru</span></button></nav>
       <div class="side-foot"></div></aside>
     <main class="main"><div class="topbar"><button type="button" class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
       <h1 class="page-title" id="pageTitle"></h1><div class="top-meta"></div></div><div class="pages" id="pages"></div></main>`;
@@ -1389,6 +1391,7 @@ render();
 .exp-cancel{background:#2a2a27;color:#b3b0a0}
 </style>
 <button id="exp-fab" title="Ekspor laporan / data">&#11015; Ekspor</button>
+<button id="exp-nataru" style="display:none" aria-hidden="true" tabindex="-1">Piket Nataru</button>
 <div id="exp-modal"><div id="exp-card">
 <h3>Ekspor Data / Laporan</h3>
 <p class="sub">Pilih format dan periode, lalu unduh. Word = laporan berisi tabel & grafik ringkasan, tabel wilayah, dan rincian per kejadian (tabel atribut ZKGT/geologi/elevasi/kemiringan, foto & peta bila tersedia). Laporan paling lengkap (foto + peta ZKGT/geologi/kemiringan lereng) dibuat di folder laporan/; Excel = sheet Daftar Kejadian (format piket) + sheet Ringkasan, Per Provinsi, Per Kabupaten-Kota, Per Kecamatan, Lokasi Berulang. Jenis <b>Singkat</b> = rekap 1 halaman: total dan per provinsi (kejadian, korban, rumah, pengungsi).</p>
@@ -1405,6 +1408,7 @@ render();
 <button data-p="mingguan">Mingguan</button>
 <button data-p="bulanan">Bulanan</button> <button data-p="tahunan">Tahunan</button>
 <button data-p="semua">Semua data</button>
+<button data-p="nataru">Piket Nataru</button>
 </div>
 <div id="exp-rangewrap"><label>Pilih rentang</label>
 <select id="exp-range"></select></div>
@@ -1431,11 +1435,18 @@ render();
   var fmt='word', period='harian';
   var rangeSel=document.getElementById('exp-range');
   var rangeWrap=document.getElementById('exp-rangewrap');
+  // Piket Nataru: 17 Desember tahun Y s/d 6 Januari tahun Y+1 (mulai Nataru 2026/2027)
+  function natMulai(y){return y+'-12-17';}
+  function natAkhir(y){return (+y+1)+'-01-06';}
+  function natNama(y){return y+'/'+(+y+1);}
+  function natItems(y){return DATA.filter(function(d){return d.date>=natMulai(y)&&d.date<=natAkhir(y);});}
+  function natLabel(y){var a=natItems(y).map(function(d){return d.date;}).sort(),t=a[a.length-1];return 'Piket Nataru '+natNama(y)+', '+tglPanjang(natMulai(y))+' - '+tglPanjang(natAkhir(y))+(t&&t<natAkhir(y)?' (kejadian terakhir tercatat '+tglPanjang(t)+')':'');}
   function itemsFor(){
     if(period==='semua')return DATA.slice();
     var val=rangeSel.value;
     if(period==='harian')return DATA.filter(function(d){return d.date===val;});
     if(period==='mingguan')return DATA.filter(function(d){return mondayOf(d.date)===val;});
+    if(period==='nataru')return natItems(val);
     if(period==='tahunan')return DATA.filter(function(d){return d.date.slice(0,4)===val;});
     return DATA.filter(function(d){return d.date.slice(0,7)===val;});
   }
@@ -1449,6 +1460,9 @@ render();
     }else if(period==='mingguan'){
       var w={};DATA.forEach(function(d){var k=mondayOf(d.date);w[k]=(w[k]||0)+1;});
       Object.keys(w).sort().reverse().forEach(function(k){opts.push([k,tglPanjang(k)+' - '+tglPanjang(addDays(k,6))+' ('+w[k]+' kejadian)']);});
+    }else if(period==='nataru'){
+      var ny=DATA.reduce(function(a,d){return d.date>a?d.date:a;},'').slice(0,4);
+      for(var yy=Math.max(2026,+ny);yy>=2026;yy--){var nn=natItems(yy).length;if(nn||yy===2026)opts.push([String(yy),'Nataru '+natNama(yy)+': '+tglPanjang(natMulai(yy))+' - '+tglPanjang(natAkhir(yy))+' ('+nn+' kejadian)']);}
     }else if(period==='tahunan'){
       var y={};DATA.forEach(function(d){var k=d.date.slice(0,4);y[k]=(y[k]||0)+1;});
       Object.keys(y).sort().reverse().forEach(function(k){opts.push([k,'Tahun '+k+' ('+y[k]+' kejadian)']);});
@@ -1501,12 +1515,13 @@ render();
     var S=singkatData(items),aoa=[['Laporan Singkat Kejadian Gerakan Tanah di Indonesia'],[subtitle],[],['Indikator','Jumlah']];
     aoa=aoa.concat([['Total kejadian',S.tot.n],['Provinsi terdampak',S.np],['Kabupaten/kota terdampak',S.nk],['Meninggal (jiwa)',S.tot.md],['Hilang (jiwa)',S.tot.hl],['Luka (jiwa)',S.tot.lk],['Rumah rusak',S.tot.rr],['Rumah hancur',S.tot.rh],['Rumah terancam',S.tot.rt],['Mengungsi (jiwa)',S.tot.ug]]);
     aoa.push([]);aoa.push(['Rekapitulasi per Provinsi']);aoa.push(SK_HEAD);aoa=aoa.concat(S.rows);aoa.push([]);aoa.push([S.catatan]);
-    if(window.XLSX){var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:28},{wch:30}].concat(SK_HEAD.slice(2).map(function(h){return {wch:Math.max(9,h.length+2)};}));XLSX.utils.book_append_sheet(wb,ws,'Laporan Singkat');XLSX.writeFile(wb,'Laporan_Singkat_Gerakan_Tanah_'+rangeName()+'.xlsx');}
-    else{download('Laporan_Singkat_Gerakan_Tanah_'+rangeName()+'.xls','application/vnd.ms-excel','<html><head><meta charset="utf-8"></head><body><table border="1">'+aoa.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+esc(String(x))+'</td>';}).join('')+'</tr>';}).join('')+'</table></body></html>');}
+    if(window.XLSX){var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:28},{wch:30}].concat(SK_HEAD.slice(2).map(function(h){return {wch:Math.max(9,h.length+2)};}));XLSX.utils.book_append_sheet(wb,ws,'Laporan Singkat');XLSX.writeFile(wb,'Laporan_Singkat_'+(period==='nataru'?'Piket_Nataru_':'')+'Gerakan_Tanah_'+rangeName()+'.xlsx');}
+    else{download('Laporan_Singkat_'+(period==='nataru'?'Piket_Nataru_':'')+'Gerakan_Tanah_'+rangeName()+'.xls','application/vnd.ms-excel','<html><head><meta charset="utf-8"></head><body><table border="1">'+aoa.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+esc(String(x))+'</td>';}).join('')+'</tr>';}).join('')+'</table></body></html>');}
   }
   rangeSel.onchange=info;
   var modal=document.getElementById('exp-modal');
   document.getElementById('exp-fab').onclick=function(){modal.classList.add('open');buildOptions();document.getElementById('exp-dl').textContent = fmt==='excel'?'Unduh .xlsx':'Unduh .docx';};
+  document.getElementById('exp-nataru').onclick=function(){document.getElementById('exp-fab').click();document.querySelector('#exp-period button[data-p="nataru"]').click();};
   document.getElementById('exp-cancel').onclick=function(){modal.classList.remove('open');};
   modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
 
@@ -1516,6 +1531,7 @@ render();
     if(period==='harian')return val;
     if(period==='mingguan')return 'pekan_'+val;
     if(period==='tahunan')return 'tahun_'+val;
+    if(period==='nataru')return val+'-'+(+val+1);
     return val;
   }
   function download(name,mime,text){
@@ -1627,7 +1643,7 @@ render();
     var ch=[para('Laporan '+judul+' Kejadian Gerakan Tanah/Tanah Longsor dan Banjir Bandang di Indonesia',{bold:true,size:24,after:40}),para(subtitle,{after:200})];
     var TBL=buildTables(items),sec='';
     TBL.forEach(function(t){if(t.sec!==sec){sec=t.sec;ch.push(para(sec==='Ringkasan'?'A. Ringkasan':'B. Wilayah Terdampak',{bold:true,size:23,before:240,after:40}));
-        if(sec==='Ringkasan'){try{var by={};items.forEach(function(d){var k=period==='bulanan'||period==='mingguan'?d.date:d.date.slice(0,7);by[k]=(by[k]||0)+1;});var ks=Object.keys(by).sort();
+        if(sec==='Ringkasan'){try{var by={};items.forEach(function(d){var k=period==='bulanan'||period==='mingguan'||period==='nataru'?d.date:d.date.slice(0,7);by[k]=(by[k]||0)+1;});var ks=Object.keys(by).sort();
           if(ks.length>1){var c1=chartImg('bar',ks.map(function(k){return k.length===10?(+k.slice(8))+'/'+(+k.slice(5,7)):BLN[+k.slice(5,7)-1].slice(0,3)+' '+k.slice(2,4);}),ks.map(function(k){return by[k];}),null,'Tren kejadian',false);ch.push(img(c1.u8,c1.w,c1.h));}
           var jm={};items.forEach(function(d){var k=d.jenis||'Tidak diketahui';jm[k]=(jm[k]||0)+1;});var jk=Object.keys(jm).sort(function(a,b){return jm[b]-jm[a];}).slice(0,10);
           var c2=chartImg('bar',jk,jk.map(function(k){return jm[k];}),null,'Jenis gerakan tanah',true);ch.push(img(c2.u8,c2.w,c2.h));
@@ -1671,12 +1687,13 @@ render();
   // ---- WORD ----
   function exportWord(items){
     var val=rangeSel.value;var now=new Date();var jam=pad(now.getHours())+'.'+pad(now.getMinutes());
-    var judul=period==='harian'?'Harian':(period==='mingguan'?'Mingguan':(period==='bulanan'?'Bulanan':(period==='tahunan'?'Tahunan':'Rekap')));
+    var judul=period==='harian'?'Harian':(period==='mingguan'?'Mingguan':(period==='bulanan'?'Bulanan':(period==='tahunan'?'Tahunan':(period==='nataru'?'Piket Nataru':'Rekap'))));
     var subtitle;
     if(period==='harian'){subtitle='Update '+namaHari(val)+', '+tglPanjang(val)+' '+jam+' WIB';}
     else if(period==='mingguan'){subtitle='Update Pekan '+tglPanjang(val)+' - '+tglPanjang(addDays(val,6))+' '+jam+' WIB';}
     else if(period==='bulanan'){var pp=val.split('-');subtitle='Update '+BLN[parseInt(pp[1])-1]+' '+pp[0]+' '+jam+' WIB';}
     else if(period==='tahunan'){subtitle='Update Tahun '+val+' '+jam+' WIB';}
+    else if(period==='nataru'){subtitle=natLabel(val)+'. Update '+tglPanjang(iso(now))+' '+jam+' WIB';}
     else{subtitle='Update seluruh data, '+jam+' WIB';}
     var showDate=period!=='harian';
     if(window.SIG_SINGKAT)judul='Singkat '+judul;
@@ -1697,7 +1714,7 @@ render();
       h+='<p style="margin:0 0 12pt">Sumber: '+esc(d.sumber||'-')+'</p>';
     });
     h+='</body></html>';
-    download('Laporan_'+judul+'_Gerakan_Tanah_'+rangeName()+'.doc','application/msword',h);
+    download('Laporan_'+judul.replace(/ /g,'_')+'_Gerakan_Tanah_'+rangeName()+'.doc','application/msword',h);
   }
   // ---- EXCEL (CSV, format piket) ----
   var COLS=["Timestamp","Email Address","Siapa namamu?","Tanggal Kejadian","Waktu Kejadian (Zona Waktu Setempat)","Provinsi - Kabupaten/Kota","Provinsi Pisah","Kabupaten/Kota Pisah","Kecamatan","Kelurahan/Desa","Kampung/Dusun/Dukuh","Koordinat Lintang (Latitude)","Koordinat Bujur (Longitude)","Jenis Gerakan Tanah","ZKGT (Zona Kerentanan Gerakan Tanah)","Prakiraan Gerakan Tanah","Batuan Penyusun","Formasi Batuan","Kemiringan Lereng","Panjang Landaan (meter)","Lebar (meter)","Tinggi (meter)","Jumlah Korban Jiwa (Meninggal Dunia)","Jumlah Korban Hilang","Jumlah Korban Luka-Luka","Jumlah Rumah Rusak","Jumlah Rumah Hancur","Jumlah Rumah Terancam","Jumlah Bangunan Lain Rusak","Jumlah Bangunan Lain Hancur","Jumlah Bangunan Lain Terancam","Luas Lahan Pertanian Rusak (ha)","Panjang Jalan Terdampak (meter)","Panjang Saluran Irigasi Terdampak (meter)","Jumlah Korban Mengungsi","Keterangan Dampak/Bangunan Rusak","Sumber berita","Apakah akan dibuat tanggapan?","Nomor Tanggapan (Jika Ya)","Jenis Laporan","Column 40","Text Automatisasi"];
@@ -1724,18 +1741,18 @@ render();
       var s=XLSX.utils.aoa_to_sheet(rows);s['!cols']=w.map(function(x){return {wch:x};});XLSX.utils.book_append_sheet(wb,s,name);}
     sheet('Ringkasan',TB.filter(function(t){return t.sec==='Ringkasan';}));
     [['Provinsi Terdampak','Per Provinsi'],['Kabupaten/Kota Terdampak','Per Kabupaten-Kota'],['Kecamatan Terdampak','Per Kecamatan'],['Lokasi Rawan Berulang','Lokasi Berulang']].forEach(function(x){var t=TB.filter(function(t){return t.title===x[0];});if(t.length)sheet(x[1],t);});
-    XLSX.writeFile(wb,'Piket_Harian_Gerakan_Tanah_'+rangeName()+'.xlsx');
+    XLSX.writeFile(wb,'Piket_'+(period==='nataru'?'Nataru':'Harian')+'_Gerakan_Tanah_'+rangeName()+'.xlsx');
   }
   function exportExcel(items){
     var thead='<tr>'+COLS.map(function(c){return '<th style="background:#f0d500;border:1px solid #999;white-space:nowrap">'+xesc(c)+'</th>';}).join('')+'</tr>';
     var body=items.map(function(d){return '<tr>'+rowFor(d).map(function(c){return '<td style="border:1px solid #ccc;mso-number-format:\\@">'+xesc(c)+'</td>';}).join('')+'</tr>';}).join('');
     var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Piket 2026</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table border="1" cellspacing="0">'+thead+body+'</table></body></html>';
-    download('Piket_Harian_Gerakan_Tanah_'+rangeName()+'.xls','application/vnd.ms-excel',html);
+    download('Piket_'+(period==='nataru'?'Nataru':'Harian')+'_Gerakan_Tanah_'+rangeName()+'.xls','application/vnd.ms-excel',html);
   }
   document.getElementById('exp-dl').onclick=function(){
     var items=itemsFor().slice().sort(function(a,b){return a.date===b.date?(a.prov+a.kab).localeCompare(b.prov+b.kab):a.date.localeCompare(b.date);});
     if(!items.length){alert('Tidak ada kejadian pada pilihan ini.');return;}
-    if(fmt==='excel'&&window.SIG_SINGKAT){var sv=rangeSel.value,sub=period==='semua'?'Seluruh data':period==='tahunan'?'Tahun '+sv:(period==='harian'?namaHari(sv)+', '+tglPanjang(sv):(period==='mingguan'?'Pekan '+tglPanjang(sv)+' - '+tglPanjang(addDays(sv,6)):BLN[parseInt(sv.split('-')[1])-1]+' '+sv.split('-')[0]));loadXLSX(function(){singkatXLSX(items,'Periode: '+sub);});modal.classList.remove('open');return;}
+    if(fmt==='excel'&&window.SIG_SINGKAT){var sv=rangeSel.value,sub=period==='semua'?'Seluruh data':period==='nataru'?natLabel(sv):period==='tahunan'?'Tahun '+sv:(period==='harian'?namaHari(sv)+', '+tglPanjang(sv):(period==='mingguan'?'Pekan '+tglPanjang(sv)+' - '+tglPanjang(addDays(sv,6)):BLN[parseInt(sv.split('-')[1])-1]+' '+sv.split('-')[0]));loadXLSX(function(){singkatXLSX(items,'Periode: '+sub);});modal.classList.remove('open');return;}
     if(fmt==='excel'){loadXLSX(function(ok){if(ok)exportXLSX(items);else{alert('Pustaka Excel (.xlsx) gagal dimuat (cek internet). Diunduh dalam format .xls satu sheet.');exportExcel(items);}});}
     else{exportWord(items);return;}
     modal.classList.remove('open');
