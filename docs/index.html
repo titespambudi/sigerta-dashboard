@@ -1411,6 +1411,8 @@ html #exp-modal.nataru .exp-seg button.on{background:#1f7a55!important;color:#ff
 html #exp-modal.nataru #exp-period button.on{background:#b32c36!important;border-color:#ffd65a!important}
 html #exp-modal.nataru #exp-range{background:#0a1e16!important;color:#fdf8e8!important;border-color:#2f5a48!important}
 #nat-tgl{display:none}
+/* Dialog Piket Nataru: pilihan Periode disembunyikan, cukup rentang tanggal */
+#exp-modal.nataru #exp-period,#exp-modal.nataru #exp-period-lb{display:none}
 #exp-modal.nataru #nat-tgl{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 #nat-tgl select{width:100%;background:#0a1e16;color:#fdf8e8;border:1px solid #2f5a48;border-radius:10px;padding:10px 8px;font-size:13px;font-family:inherit}
 #nat-penuh{grid-column:1/-1;margin-top:8px;background:transparent;color:#ffd65a;border:1px dashed #d9b047;border-radius:9px;padding:8px;font-family:inherit;font-size:12px;cursor:pointer}
@@ -1440,7 +1442,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
 <button data-f="word" class="on">Word (.docx)</button>
 <button data-f="excel">Excel (.xlsx)</button>
 </div>
-<label>Periode</label>
+<label id="exp-period-lb">Periode</label>
 <div id="exp-period" class="exp-seg">
 <button data-p="harian" class="on">Harian</button>
 <button data-p="mingguan">Mingguan</button>
@@ -1579,7 +1581,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
   }
   rangeSel.onchange=function(){if(period==='nataru')natIsiTanggal();info();};
   var modal=document.getElementById('exp-modal');
-  document.getElementById('exp-fab').onclick=function(){modal.classList.add('open');buildOptions();document.getElementById('exp-dl').textContent = fmt==='excel'?'Unduh .xlsx':'Unduh .docx';};
+  document.getElementById('exp-fab').onclick=function(){if(period==='nataru')document.querySelector('#exp-period button[data-p="harian"]').click();modal.classList.add('open');buildOptions();document.getElementById('exp-dl').textContent = fmt==='excel'?'Unduh .xlsx':'Unduh .docx';};
   document.getElementById('exp-nataru').onclick=function(){document.getElementById('exp-fab').click();document.querySelector('#exp-period button[data-p="nataru"]').click();};
   document.getElementById('exp-cancel').onclick=function(){modal.classList.remove('open');};
   modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
