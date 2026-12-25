@@ -2596,5 +2596,162 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
 })();
 </script>
 <!-- SIGERTA-TEMA-JS:END -->
+<!-- SIGERTA-POSKO:START — menu "Laporan Posko (PPT)" Piket Nataru (2026-12-25). Template docs/posko_template.js, peta kumulatif docs/posko_nataru.js + docs/prakiraan_nataru.js. Jangan dihapus saat memperbarui DATA. -->
+<style id="sigerta-posko-style">
+.side-nav button[data-act="posko-ppt"]{background:linear-gradient(100deg,#a3262f 0%,#7a1c24 45%,#14503a 100%);border-color:#d9b047;color:#fff6da}
+.side-nav button[data-act="posko-ppt"]:hover{filter:brightness(1.12)}
+.side-nav button[data-act="posko-ppt"] svg{stroke:#ffe9a8}
+#posko-modal{position:fixed;inset:0;z-index:4000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+#posko-modal.on{display:flex}
+#posko-card{width:min(640px,94vw);max-height:90vh;overflow:auto;border-radius:16px;padding:0 0 18px;background:#0e1a14;color:#fdf8e8;border:1px solid #d9b047;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:'Spline Sans',sans-serif}
+#posko-card .pk-head{padding:16px 20px;background:linear-gradient(100deg,#14503a,#0b2a1f 55%,#7a1c24);border-bottom:1px solid #d9b047;border-radius:16px 16px 0 0}
+#posko-card .pk-head b{display:block;font-size:17px}#posko-card .pk-head span{font-size:12px;color:#f3dfa0}
+#posko-card .pk-body{padding:14px 20px 0}
+#posko-card label{display:block;font-size:12px;color:#f3dfa0;margin:8px 0 4px;letter-spacing:.04em}
+#posko-card input[type=date]{background:#0a1e16;color:#fdf8e8;color-scheme:dark;border:1px solid rgba(217,176,71,.5);border-radius:10px;padding:8px 10px;font:inherit}
+#posko-info{margin:12px 0 6px;font-size:13px;line-height:1.5;color:#e9e2c7}
+#posko-list{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.45;border-top:1px solid rgba(217,176,71,.25)}
+#posko-list li{padding:6px 0;border-bottom:1px solid rgba(217,176,71,.15)}#posko-list li i{font-style:normal;color:#f3dfa0}
+#posko-card .pk-btns{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px 0}
+#posko-card .pk-btns button{border:0;border-radius:10px;padding:10px 16px;font:700 13px 'Spline Sans',sans-serif;cursor:pointer}
+#posko-unduh{background:#f0d500;color:#141413}#posko-unduh[disabled]{opacity:.55;cursor:wait}
+#posko-batal{background:#2a2a27;color:#d8d3bd}
+#posko-msg{padding:8px 20px 0;font-size:12px;color:#ffb4a8;min-height:16px}
+</style>
+<div id="posko-modal" role="dialog" aria-modal="true" aria-labelledby="posko-judul"><div id="posko-card">
+  <div class="pk-head"><b id="posko-judul">Laporan Posko Nataru (PPT)</b><span>Format Laporan Kebencanaan Geologi Nasional · Posko ESDM Natal 2026 &amp; Tahun Baru 2027</span></div>
+  <div class="pk-body">
+    <label for="posko-tgl">Tanggal laporan</label><input type="date" id="posko-tgl">
+    <div id="posko-info"></div><ul id="posko-list"></ul>
+  </div>
+  <div id="posko-msg"></div>
+  <div class="pk-btns"><button type="button" id="posko-batal">Tutup</button><button type="button" id="posko-unduh">Unduh PPT</button></div>
+</div></div>
+<script id="sigerta-posko">
+(function(){
+  var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var JSZIP_URL='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+  function base(){try{if(typeof ZKGT_BASE==='string')return ZKGT_BASE.replace('zkgt/','');}catch(e){}return /\/docs\/|\/sigerta-dashboard\//.test(location.pathname)||!/dashboard_gerakan_tanah/.test(location.pathname)?'':'docs/';}
+  function muat(url,cek){return new Promise(function(res,rej){if(cek())return res();var s=document.createElement('script');s.src=url;s.onload=function(){cek()?res():rej(new Error('gagal memuat '+url));};s.onerror=function(){rej(new Error('gagal memuat '+url));};document.head.appendChild(s);});}
+  function jkt(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),o={};p.forEach(function(x){o[x.type]=x.value;});return {tgl:o.year+'-'+o.month+'-'+o.day,jam:o.hour+'.'+o.minute};}
+  function geser(t,n){var d=new Date(t+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  function tglPanjang(t){var d=new Date(t+'T00:00:00Z');return HARI[d.getUTCDay()]+', '+d.getUTCDate()+' '+BLN[d.getUTCMonth()]+' '+d.getUTCFullYear();}
+  function kunci(d){return [d.date,d.kab,d.kec||'',d.desa||''].join('|');}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function data(){try{return DATA;}catch(e){return window.DATA||[];}}
+  /* baris laporan = kejadian tanggal laporan dan sehari sebelumnya (kejadian lama yang terlambat ditemukan tidak masuk) */
+  function baris(r){var k=geser(r,-1);return data().filter(function(d){return d.date===r||d.date===k;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.kab<b.kab?-1:1);});}
+  function kumulatif(r,rows){var P=window.SIG_POSKO||{},A=P.awal||{n:0,titik:[]},L=P.log||{},set={};
+    Object.keys(L).forEach(function(t){if(t<r)(L[t]||[]).forEach(function(k){set[k]=1;});});rows.forEach(function(d){set[kunci(d)]=1;});
+    var idx={};data().forEach(function(d){idx[kunci(d)]=d;});var titik=(A.titik||[]).slice(),n=A.n||0;
+    Object.keys(set).forEach(function(k){n++;var d=idx[k];if(d&&d.lat!=null&&d.lng!=null)titik.push([+d.lng,+d.lat]);});return {n:n,titik:titik};}
+  /* ---------- isi sel ---------- */
+  function lok1(d){var kab=/^Kota /.test(d.kab)?d.kab:'Kab. '+d.kab;return kab+', '+d.prov;}
+  function lok2(d){var a=[];if(d.kampung)a.push(d.kampung);if(d.desa)a.push(d.desa.replace(/^Kelurahan /,'Kel. '));if(d.kec)a.push(d.kec.replace(/^Kecamatan /,'Kec. '));return a.join(', ');}
+  function jam(w){w=(w||'').trim();if(!w)return 'Jam belum dilaporkan';if(/^\d/.test(w))return 'Sekitar '+w;if(/^dini hari$/i.test(w))return 'Dini hari';if(/^(pagi|siang|sore|malam)$/i.test(w))return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()+' hari';return w.charAt(0).toUpperCase()+w.slice(1);}
+  function kalimat(t){t=(t||'').replace(/\s+/g,' ').trim();return t?t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/):[];}
+  function potong(arr,max){var o='';for(var i=0;i<arr.length;i++){var s=arr[i].trim();if(!s)continue;if((o+' '+s).length>max&&o)break;o=(o?o+' ':'')+s;}return o;}
+  function dampak(d){var k=kalimat(d.narasi);if(k.length>1&&(/^(Terjadi|Telah terjadi)\b/i.test(k[0].trim())||/\(\d{1,2}\/\d{1,2}\/\d{4}\)/.test(k[0])))k=k.slice(1);if(!k.length)k=kalimat(d.ket);var kb=k.filter(function(x){return /korban|meninggal|luka|tewas|hilang/i.test(x);}).pop();if(kb){var sisa=k.filter(function(x){return x!==kb;});return ((potong(sisa,440-kb.length)+' ')+kb).trim();}return potong(k,440)||'Dampak belum dilaporkan.';}
+  function tindak(d){var k=kalimat(d.tindak_lanjut);if(d.tl_rencana)k=k.concat(['Rencana: '+d.tl_rencana.trim().replace(/\.?$/,'.')]);return potong(k,420)||'Tindak lanjut belum dilaporkan.';}
+  var MEDIA={'detik.com':'detik','kompas.com':'Kompas.com','kompas.id':'Kompas.id','tribunnews.com':'Tribunnews','pikiran-rakyat.com':'Pikiran Rakyat','antaranews.com':'ANTARA','liputan6.com':'Liputan6','okezone.com':'Okezone','sindonews.com':'SINDOnews','jawapos.com':'Jawa Pos','suara.com':'Suara.com','idntimes.com':'IDN Times','cnnindonesia.com':'CNN Indonesia','tempo.co':'Tempo','metrotvnews.com':'Metro TV','kumparan.com':'kumparan','inews.id':'iNews','republika.co.id':'Republika','mediaindonesia.com':'Media Indonesia','radarbanten.co.id':'Radar Banten','bnpb.go.id':'BNPB','harapanrakyat.com':'Harapan Rakyat','fokusjabar.id':'FOKUSJabar','goriau.com':'GoRiau','medialampung.co.id':'Media Lampung','insiden24.com':'Insiden24','jatimtimes.com':'JatimTIMES','timesindonesia.co.id':'TIMES Indonesia','disway.id':'Disway','radarsumedang.id':'Radar Sumedang','klikpositif.com':'KlikPositif','nusabali.com':'NusaBali','kuninganmass.com':'Kuningan Mass','haloblitar.com':'Halo Blitar','riaupos.jawapos.com':'Riau Pos','padek.jawapos.com':'Padang Ekspres','radarkudus.jawapos.com':'Radar Kudus','radarbojonegoro.jawapos.com':'Radar Bojonegoro','koranmanado.co.id':'Koran Manado','jabarbicara.com':'Jabar Bicara','gawoh.com':'Gawoh','buser24.com':'Buser24','sumbarkita.id':'Sumbarkita','infosumbar.net':'infoSumbar','langgam.id':'Langgam','katasumbar.com':'Katasumbar','timexkupang.fajar.co.id':'Timex Kupang','kendariinfo.com':'Kendariinfo','sultrakini.com':'SultraKini','suaragunungkidul.net':'Suara Gunungkidul','klikjatim.com':'Klik Jatim','beritasatu.com':'Beritasatu','viva.co.id':'VIVA'};
+  function media(u){var h;try{h=new URL(u).hostname.replace(/^www\.|^m\./,'');}catch(e){return u;}
+    var sub=h.split('.');if(/detik\.com$/.test(h)){var p=(u.split('detik.com/')[1]||'').split('/')[0];var map={jabar:'detikJabar',jateng:'detikJateng',jatim:'detikJatim',sulsel:'detikSulsel',sumut:'detikSumut',bali:'detikBali',jogja:'detikJogja',news:'detikNews'};return map[p]||'detikcom';}
+    if(/pikiran-rakyat\.com$/.test(h)&&sub.length>2){var r=sub[0];if(r==='kabarpriangan')return 'Kabar Priangan';return 'PR '+r.charAt(0).toUpperCase()+r.slice(1);}
+    if(/tribunnews\.com$/.test(h)&&sub.length>2)return 'Tribun '+sub[0].charAt(0).toUpperCase()+sub[0].slice(1);
+    if(/tribratanews/.test(h)){var pr=(h.match(/tribratanews\.(?:res|polres)?([a-z]+)\./)||[])[1];return 'Tribratanews'+(pr&&!/^(jabar|jateng|jatim|polri|sumbar|bali)$/.test(pr)?' Polres '+pr.charAt(0).toUpperCase()+pr.slice(1):'');}
+    for(var kk in MEDIA)if(h===kk)return MEDIA[kk];
+    if(/kompas\.com$/.test(h))return 'Kompas.com';if(/antaranews\.com$/.test(h))return 'ANTARA';if(/jawapos\.com$/.test(h)&&sub.length>2)return sub[0].replace(/^./,function(c){return c.toUpperCase();})+' (Jawa Pos)';
+    for(var k in MEDIA)if(h===k||h.slice(-k.length-1)==='.'+k)return MEDIA[k];
+    var n=sub.length>2&&!/^(co|go|or|ac|my|web)$/.test(sub[sub.length-2])?sub[sub.length-2]:sub[sub.length>2&&/^(co|go|or|ac|my|web)$/.test(sub[sub.length-2])?sub.length-3:0];return n.charAt(0).toUpperCase()+n.slice(1);}
+  /* ---------- XML ---------- */
+  var FONT='<a:latin typeface="Calibri"/><a:ea typeface="Calibri"/><a:cs typeface="Calibri"/>';
+  function run(t,o){o=o||{};return '<a:r><a:rPr lang="id-ID" sz="'+(o.sz||1050)+'" b="'+(o.b?1:0)+'"'+(o.u?' u="sng"':'')+'><a:solidFill><a:srgbClr val="'+(o.c||'111111')+'"/></a:solidFill>'+FONT+(o.rid?'<a:hlinkClick r:id="'+o.rid+'"/>':'')+'</a:rPr><a:t>'+esc(t)+'</a:t></a:r>';}
+  function para(runs,al){return '<a:p><a:pPr algn="'+(al||'l')+'"><a:buNone/></a:pPr>'+runs.join('')+'</a:p>';}
+  function rowXml(tpl,d,no,rid,addRel){var src=(d.sumber||'').split(/\s*;\s*/).filter(function(u){return /^https?:/.test(u);}),sr=[run('Sumber: ',{sz:900})],nama={};
+    src.forEach(function(u,i){var nm=media(u);nama[nm]=(nama[nm]||0)+1;});var dup={};
+    src.forEach(function(u,i){var nm=media(u);if(nama[nm]>1){dup[nm]=(dup[nm]||0)+1;nm+=' ('+dup[nm]+')';}if(i)sr.push(run('  ·  ',{sz:900,b:1,c:'005FA3'}));sr.push(run(nm,{sz:900,b:1,c:'005FA3',u:1,rid:addRel(u)}));});
+    var c=[para([run(String(no),{b:1})],'ctr'),para([run(lok1(d),{b:1})])+para([run(lok2(d))]),para([run(tglPanjang(d.date))])+para([run(jam(d.waktu))]),
+      para([run(dampak(d))])+(src.length?para(sr):''),para([run(tindak(d))])];
+    var x=tpl;for(var i=0;i<5;i++)x=x.replace('%%C'+i+'%%',c[i]);return x.replace('%%RID%%',String(rid));}
+  function nihilRow(tpl,r){var c=[para([run('-',{b:1})],'ctr'),para([run('Nihil',{b:1})]),para([run(tglPanjang(geser(r,-1)))])+para([run('s.d. '+tglPanjang(r))]),para([run('Tidak ada laporan kejadian gerakan tanah baru pada periode ini.')]),para([run('-')])];
+    var x=tpl;for(var i=0;i<5;i++)x=x.replace('%%C'+i+'%%',c[i]);return x.replace('%%RID%%','10001');}
+  /* ---------- peta ---------- */
+  function gambarPeta(P,titik){return new Promise(function(res,rej){var im=new Image();im.onload=function(){
+      var W=3840,F=W/P.w,H=Math.round(P.h*F),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,W,H);
+      var R=14.5*F,Lw=4.6*F;x.strokeStyle='rgb(112,28,40)';x.lineWidth=Lw;
+      function cincin(px,py){x.beginPath();x.arc(px,py,R-Lw/2,0,Math.PI*2);x.stroke();}
+      titik.forEach(function(t){var px=(P.lon[0]+P.lon[1]*t[0])*F,py=(P.lat[0]+P.lat[1]*t[1])*F;if(px>0&&py>0&&px<W&&py<H)cincin(px,py);});
+      if(P.legenda){var lx=P.legenda[0]*F,ly=P.legenda[1]*F;cincin(lx,ly);
+        x.fillStyle='#000';x.font=Math.round(21*F)+'px "Times New Roman","Liberation Serif",Times,serif';x.textBaseline='middle';x.fillText('Lokasi Gerakan Tanah',lx+R+10*F,ly);}
+      c.toBlob(function(b){b?res({blob:b,w:W,h:H}):rej(new Error('peta gagal dibuat'));},'image/jpeg',0.92);};
+    im.onerror=function(){rej(new Error('peta dasar gagal dimuat'));};im.src=P.src;});}
+  function bulanPeta(P,r){var m=(P&&P.judul||'').match(/(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i);if(m)return m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()+' '+m[2];var d=new Date(r+'T00:00:00Z');return BLN[d.getUTCMonth()]+' '+d.getUTCFullYear();}
+  function petaXml(n,mulai,bulan){var H=4330000,W=Math.round(H*3840/2314),L=Math.round((12192000-W)/2),T=1510000,cy=T+H+20000;
+    var cap='<p:sp><p:nvSpPr><p:cNvPr id="901" name="Keterangan Peta"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="1200000" y="'+cy+'"/><a:ext cx="9792000" cy="620000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0"><a:normAutofit/></a:bodyPr><a:lstStyle/>';
+    function r(t,o){o=o||{};return '<a:r><a:rPr lang="id-ID" sz="1200"'+(o.u?' u="sng"':'')+'><a:solidFill><a:srgbClr val="'+(o.c||'000000')+'"/></a:solidFill><a:latin typeface="Arial"/><a:cs typeface="Arial"/>'+(o.rid?'<a:hlinkClick r:id="'+o.rid+'"/>':'')+'</a:rPr><a:t>'+esc(t)+'</a:t></a:r>';}
+    function p(rs){return '<a:p><a:pPr algn="ctr"/>'+rs.join('')+'</a:p>';}
+    cap+=p([r('Sebaran Gerakan Tanah ('+n+' kejadian)')])+p([r('sejak tanggal '+mulai+' pada Peta Prakiraan Wilayah Potensi Terjadinya Gerakan Tanah Pada Bulan '+bulan)])+p([r('Portal Mitigasi Bencana Geologi  : '),r('https://vsi.esdm.go.id/portalmbg/',{c:'0563C1',u:1,rid:'rIdPortal'})])+'</p:txBody></p:sp>';
+    var pic='<p:pic><p:nvPicPr><p:cNvPr id="900" name="Peta Sebaran Gerakan Tanah" descr="'+esc('Peta sebaran '+n+' kejadian gerakan tanah sejak '+mulai+' pada peta prakiraan wilayah potensi gerakan tanah '+bulan)+'"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rIdPeta"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="'+L+'" y="'+T+'"/><a:ext cx="'+W+'" cy="'+H+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:ln w="9525"><a:solidFill><a:srgbClr val="888888"/></a:solidFill></a:ln></p:spPr></p:pic>';
+    return pic+cap;}
+  /* ---------- PPT ---------- */
+  async function buatPPT(r){
+    var B=base();
+    await muat(JSZIP_URL,function(){return !!window.JSZip;});
+    await muat(B+'posko_template.js',function(){return !!window.SIG_POSKO_TPL;});
+    try{await muat(B+'posko_nataru.js?v='+Math.floor(Date.now()/36e5),function(){return !!window.SIG_POSKO;});}catch(e){}
+    try{await muat(B+'prakiraan_nataru.js?v='+Math.floor(Date.now()/36e5),function(){return !!window.SIG_PRAKIRAAN;});}catch(e){}
+    var z=await JSZip.loadAsync(window.SIG_POSKO_TPL,{base64:true});
+    async function rd(n){var f=z.file(n);return f?f.async('string'):'';}
+    var t1=await rd('ppt/slides/slide1.xml'),t2=await rd('ppt/slides/slide2.xml'),t3=await rd('ppt/slides/slide3.xml'),rel1=await rd('ppt/slides/_rels/slide1.xml.rels'),rel2=await rd('ppt/slides/_rels/slide2.xml.rels'),row1=await rd('sigerta/row1.xml'),row2=await rd('sigerta/row2.xml');
+    ['ppt/slides/slide1.xml','ppt/slides/slide2.xml','ppt/slides/slide3.xml','ppt/slides/_rels/slide1.xml.rels','ppt/slides/_rels/slide2.xml.rels','ppt/slides/_rels/slide3.xml.rels','sigerta/row1.xml','sigerta/row2.xml'].forEach(function(n){z.remove(n);});z.remove('sigerta');
+    var now=jkt(),st='Status Data: '+tglPanjang(r)+(r===now.tgl?', pukul '+now.jam+' WIB':'');
+    var rows=baris(r),slides=[],per=3;
+    var grup=[];for(var i=0;i<rows.length;i+=per)grup.push(rows.slice(i,i+per));if(!grup.length)grup.push([]);
+    grup.forEach(function(g,gi){var tpl=gi?t2:t1,rt=gi?row2:row1,rels=(gi?rel2:rel1),nr=1,extra='';
+      function addRel(u){var id='rIdH'+(nr++);extra+='<Relationship Id="'+id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="'+esc(u)+'" TargetMode="External"/>';return id;}
+      var xml=g.length?g.map(function(d,k){return rowXml(rt,d,gi*per+k+1,10001+k,addRel);}).join(''):nihilRow(rt,r);
+      slides.push({xml:tpl.replace('%%ROWS%%',xml).replace('%%STATUS%%',esc(st)),rels:rels.replace('</Relationships>',extra+'</Relationships>')});});
+    var P=window.SIG_PRAKIRAAN,info='';
+    if(P&&P.src){var K=kumulatif(r,rows),g=await gambarPeta(P,K.titik),mulai=(function(){var m=(window.SIG_POSKO&&window.SIG_POSKO.mulai)||'2026-12-17',d=new Date(m+'T00:00:00Z');return d.getUTCDate()+' '+BLN[d.getUTCMonth()]+' '+d.getUTCFullYear();})();
+      z.file('ppt/media/peta_posko.jpg',g.blob);
+      slides.push({xml:t3.replace('%%STATUS%%',esc(st)).replace('%%PETA%%',petaXml(K.n,mulai,bulanPeta(P,r))),rels:rel2.replace('</Relationships>','<Relationship Id="rIdPeta" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/peta_posko.jpg"/><Relationship Id="rIdPortal" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://vsi.esdm.go.id/portalmbg/" TargetMode="External"/></Relationships>')});
+      info=K.n;}
+    var ids='',prels='',ov='';
+    slides.forEach(function(s,i){var k=i+1;z.file('ppt/slides/slide'+k+'.xml',s.xml);z.file('ppt/slides/_rels/slide'+k+'.xml.rels',s.rels);
+      ids+='<p:sldId id="'+(256+i)+'" r:id="rIdS'+k+'"/>';prels+='<Relationship Id="rIdS'+k+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+k+'.xml"/>';
+      ov+='<Override PartName="/ppt/slides/slide'+k+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';});
+    z.file('ppt/presentation.xml',(await rd('ppt/presentation.xml')).replace('%%SLDIDS%%',ids));
+    z.file('ppt/_rels/presentation.xml.rels',(await rd('ppt/_rels/presentation.xml.rels')).replace('</Relationships>',prels+'</Relationships>'));
+    z.file('[Content_Types].xml',(await rd('[Content_Types].xml')).replace('</Types>',ov+'</Types>'));
+    Object.keys(z.files).forEach(function(n){if(z.files[n].dir)delete z.files[n];});
+    var blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});
+    var d=new Date(r+'T00:00:00Z'),nm='Laporan_Posko_Nataru_'+d.getUTCDate()+'_'+BLN[d.getUTCMonth()]+'_'+d.getUTCFullYear()+(r===now.tgl?'_'+now.jam.replace('.',''):'')+'.pptx';
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+    return {n:rows.length,peta:info,nama:nm};}
+  window.SIG_POSKO_PPT=buatPPT; window.SIG_POSKO_BARIS=baris;
+  /* ---------- UI ---------- */
+  var M=document.getElementById('posko-modal'),inp=document.getElementById('posko-tgl'),msg=document.getElementById('posko-msg'),btn=document.getElementById('posko-unduh');
+  function segar(){var r=inp.value||jkt().tgl,rows=baris(r),k=geser(r,-1);
+    document.getElementById('posko-info').innerHTML='Memuat kejadian tanggal <b>'+esc(tglPanjang(k))+'</b> dan <b>'+esc(tglPanjang(r))+'</b>: <b>'+rows.length+' kejadian</b> ('+Math.max(1,Math.ceil(rows.length/3))+' slide tabel) + slide peta sebaran kumulatif sejak 17 Desember. Kejadian lama yang baru ditemukan tidak dimasukkan (tetap ada di inventarisasi).';
+    document.getElementById('posko-list').innerHTML=rows.map(function(d,i){return '<li>'+(i+1)+'. <i>'+esc(d.date.slice(8)+'/'+d.date.slice(5,7))+'</i> · '+esc(lok1(d))+' — '+esc((d.kec||'').replace(/^Kecamatan /,'Kec. '))+'</li>';}).join('')||'<li>Nihil: belum ada kejadian pada dua tanggal ini.</li>';msg.textContent='';}
+  function buka(){var t=jkt().tgl;inp.value=t;segar();M.classList.add('on');}
+  inp.addEventListener('change',segar);document.getElementById('posko-batal').onclick=function(){M.classList.remove('on');};
+  M.addEventListener('click',function(e){if(e.target===M)M.classList.remove('on');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')M.classList.remove('on');});
+  btn.onclick=async function(){btn.disabled=true;var o=btn.textContent;btn.textContent='Menyusun PPT…';msg.textContent='';
+    try{var h=await buatPPT(inp.value||jkt().tgl);msg.style.color='#bfe8c9';msg.textContent='Terunduh: '+h.nama+(h.peta?' · peta '+h.peta+' kejadian':' · peta prakiraan tidak tersedia');}
+    catch(e){console.error(e);msg.style.color='#ffb4a8';msg.textContent='Gagal: '+e.message+'. Pastikan internet tersedia (pustaka JSZip) dan file docs/posko_template.js ada.';}
+    btn.disabled=false;btn.textContent=o;};
+  var IKON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 8h6M7 11h10M7 14h4"/></svg>';
+  var n=0;(function pasang(){var nat=document.querySelector('.side-nav button[data-act="exp-nataru"]');
+    if(!nat){if(++n<100)setTimeout(pasang,150);return;}
+    if(document.querySelector('.side-nav button[data-act="posko-ppt"]'))return;
+    var b=document.createElement('button');b.type='button';b.setAttribute('data-act','posko-ppt');b.title='Laporan Posko Nataru format PPT: kejadian kemarin dan hari ini + peta sebaran kumulatif';
+    b.innerHTML=IKON+'<span>Laporan Posko (PPT)</span>';b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();buka();});nat.insertAdjacentElement('afterend',b);})();
+})();
+</script>
+<!-- SIGERTA-POSKO:END -->
+
 </body>
 </html>
