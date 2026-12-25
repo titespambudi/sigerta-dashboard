@@ -2596,6 +2596,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
 })();
 </script>
 <!-- SIGERTA-TEMA-JS:END -->
+
 <!-- SIGERTA-POSKO:START — menu "Laporan Posko (PPT)" Piket Nataru (2026-12-25). Template docs/posko_template.js, peta kumulatif docs/posko_nataru.js + docs/prakiraan_nataru.js. Jangan dihapus saat memperbarui DATA. -->
 <style id="sigerta-posko-style">
 .side-nav button[data-act="posko-ppt"]{background:linear-gradient(100deg,#a3262f 0%,#7a1c24 45%,#14503a 100%);border-color:#d9b047;color:#fff6da}
@@ -2619,7 +2620,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
 #posko-msg{padding:8px 20px 0;font-size:12px;color:#ffb4a8;min-height:16px}
 </style>
 <div id="posko-modal" role="dialog" aria-modal="true" aria-labelledby="posko-judul"><div id="posko-card">
-  <div class="pk-head"><b id="posko-judul">Laporan Posko Nataru (PPT)</b><span>Format Laporan Kebencanaan Geologi Nasional · Posko ESDM Natal 2026 &amp; Tahun Baru 2027</span></div>
+  <div class="pk-head"><b id="posko-judul">Laporan Posko Nataru</b><span>Format Laporan Kebencanaan Geologi Nasional · Posko ESDM Natal 2026 &amp; Tahun Baru 2027</span></div>
   <div class="pk-body">
     <label for="posko-tgl">Tanggal laporan</label><input type="date" id="posko-tgl">
     <div id="posko-info"></div><ul id="posko-list"></ul>
@@ -2748,7 +2749,7 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     if(!nat){if(++n<100)setTimeout(pasang,150);return;}
     if(document.querySelector('.side-nav button[data-act="posko-ppt"]'))return;
     var b=document.createElement('button');b.type='button';b.setAttribute('data-act','posko-ppt');b.title='Laporan Posko Nataru format PPT: kejadian kemarin dan hari ini + peta sebaran kumulatif';
-    b.innerHTML=IKON+'<span>Laporan Posko (PPT)</span>';b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();buka();});nat.insertAdjacentElement('afterend',b);})();
+    b.innerHTML=IKON+'<span>Laporan Posko Nataru</span>';b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();buka();});nat.insertAdjacentElement('afterend',b);})();
 })();
 </script>
 <!-- SIGERTA-POSKO:END -->
