@@ -1644,7 +1644,9 @@ html #exp-modal.nataru .exp-cancel{background:#1b3d30!important;color:#dbe9e1!im
     if(d.tl_rencana)b.push('Rencana: '+d.tl_rencana);
     kalimat(d.narasi).forEach(function(x){if(RE_KORBAN.test(x))b.push(x);});return b;}
   // Plot titik kejadian di peta prakiraan resmi (docs/prakiraan_nataru.js, dibuat tools/pasang_prakiraan.py)
-  function muatPrakiraan(){return new Promise(function(res){if(window.SIG_PRAKIRAAN)return res(window.SIG_PRAKIRAAN);var sc=document.createElement('script');sc.src=ZKGT_BASE.replace('zkgt/','')+'prakiraan_nataru.js?v='+Math.floor(Date.now()/36e5);sc.onload=function(){res(window.SIG_PRAKIRAAN||null);};sc.onerror=function(){res(null);};document.head.appendChild(sc);});}
+  // Rentang yang berakhir pada/sesudah awal berlaku peta Januari 2027 memakai docs/prakiraan_posko.js (sama dengan PPT Posko); selain itu docs/prakiraan_nataru.js
+  function muatSkrip(f,k){return new Promise(function(res){if(window[k])return res(window[k]);var sc=document.createElement('script');sc.src=ZKGT_BASE.replace('zkgt/','')+f+'?v='+Math.floor(Date.now()/36e5);sc.onload=function(){res(window[k]||null);};sc.onerror=function(){res(null);};document.head.appendChild(sc);});}
+  async function muatPrakiraan(){var b=await muatSkrip('prakiraan_posko.js','SIG_PRAKIRAAN_POSKO');if(b&&b.src&&(!natS.value||natS.value>=b.berlaku[0]))return b;return muatSkrip('prakiraan_nataru.js','SIG_PRAKIRAAN');}
   // Zona prakiraan tiap kejadian: warna peta resmi dalam radius 3 piksel (sekitar 4 km) dari titik; zona = kelas terluas (seri: yang lebih tinggi)
   var ZP=['Tidak terbaca','Rendah','Menengah','Tinggi'],ZP_F=['EEEEEE','B7F0B7','FFF6A3','F7B5F7'];
   async function zonaPrakiraan(items,G){var M=new Map();if(!G.zona)return M;
